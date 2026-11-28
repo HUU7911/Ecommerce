@@ -23,8 +23,7 @@ public class InventoryAccessoryController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<InventoryAccessoryResponse> create(
-            @Valid @RequestBody InventoryAccessoryRequest request) {
+    public ApiResponse<InventoryAccessoryResponse> create(@Valid @RequestBody InventoryAccessoryRequest request) {
 
         return ApiResponse.<InventoryAccessoryResponse>builder()
                 .message("Accessory inventory created successfully")
@@ -55,9 +54,7 @@ public class InventoryAccessoryController {
     }
 
     @GetMapping("/products/{productId}")
-    public ApiResponse<InventoryAccessoryResponse> getByProductId(
-            @PathVariable String productId) {
-
+    public ApiResponse<InventoryAccessoryResponse> getByProductId(@PathVariable String productId) {
         return ApiResponse.<InventoryAccessoryResponse>builder()
                 .message("Get accessory inventory successfully")
                 .results(service.getByProductId(productId))
@@ -87,11 +84,9 @@ public class InventoryAccessoryController {
     }
 
     @PatchMapping("/products/{productId}/deactivate")
-    public ApiResponse<Void> deactivate(
-            @PathVariable String productId) {
+    public ApiResponse<Void> deactivate(@PathVariable String productId) {
 
         service.deactivate(productId);
-
         return ApiResponse.<Void>builder()
                 .message("Accessory inventory deactivated successfully")
                 .build();

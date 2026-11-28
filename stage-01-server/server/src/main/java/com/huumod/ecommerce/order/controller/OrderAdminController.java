@@ -11,7 +11,6 @@ import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,60 +24,33 @@ public class OrderAdminController {
     OrderAdminService orderAdminService;
 
     @GetMapping
-    public ResponseEntity<ApiResponse<PageResponse<OrderSummaryResponse>>> getAllOrders(
+    public ApiResponse<PageResponse<OrderSummaryResponse>> getAllOrders(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) OrderStatus status
     ) {
-
-        var response = orderAdminService.getAllOrders(
-                page,
-                size,
-                status
-        );
-
-        return ResponseEntity.ok(
-                ApiResponse.<PageResponse<OrderSummaryResponse>>builder()
-                        .code(1000)
-                        .message("Orders retrieved successfully")
-                        .results(response)
-                        .build()
-        );
+        return ApiResponse.<PageResponse<OrderSummaryResponse>>builder()
+                .message("Orders retrieved successfully")
+                .results(orderAdminService.getAllOrders(page, size, status))
+                .build();
     }
 
     @GetMapping("/{orderId}")
-    public ResponseEntity<ApiResponse<OrderResponse>> getOrder(
-            @PathVariable String orderId
-    ) {
-
-        var response = orderAdminService.getOrder(orderId);
-
-        return ResponseEntity.ok(
-                ApiResponse.<OrderResponse>builder()
-                        .code(1000)
-                        .message("Order retrieved successfully")
-                        .results(response)
-                        .build()
-        );
+    public ApiResponse<OrderResponse> getOrder(@PathVariable String orderId) {
+        return ApiResponse.<OrderResponse>builder()
+                .message("Order retrieved successfully")
+                .results(orderAdminService.getOrder(orderId))
+                .build();
     }
 
     @PatchMapping("/{orderId}/status")
-    public ResponseEntity<ApiResponse<OrderResponse>> updateStatus(
+    public ApiResponse<OrderResponse> updateStatus(
             @PathVariable String orderId,
             @Valid @RequestBody UpdateOrderStatusRequest request
     ) {
-
-        var response = orderAdminService.updateStatus(
-                orderId,
-                request
-        );
-
-        return ResponseEntity.ok(
-                ApiResponse.<OrderResponse>builder()
-                        .code(1000)
-                        .message("Order status updated successfully")
-                        .results(response)
-                        .build()
-        );
+        return ApiResponse.<OrderResponse>builder()
+                .message("Order status updated successfully")
+                .results(orderAdminService.updateStatus(orderId, request))
+                .build();
     }
 }
