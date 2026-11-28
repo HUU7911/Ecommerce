@@ -1,59 +1,54 @@
+
 package com.huumod.ecommerce.cart.mapper;
 
-import com.huumod.ecommerce.cart.entity.Cart;
-import com.huumod.ecommerce.cart.entity.CartItem;
 import com.huumod.ecommerce.cart.dto.response.CartItemResponse;
 import com.huumod.ecommerce.cart.dto.response.CartResponse;
-import org.springframework.stereotype.Component;
+import com.huumod.ecommerce.cart.entity.Cart;
+import com.huumod.ecommerce.cart.entity.CartItem;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 
 import java.math.BigDecimal;
-import java.util.List;
 
-@Component
-public class CartMapper {
+@Mapper(componentModel = "spring")
+public interface CartMapper {
 
-    public CartResponse toCartResponse(Cart cart) {
-        List<CartItemResponse> items = cart.getItems().stream()
-                .map(this::toCartItemResponse)
-                .toList();
+    @Mapping(target = "totalItems", expression = "java(calculateTotalItems(cart))")
+    @Mapping(target = "selectedItems", expression = "java(calculateSelectedItems(cart))")
+    @Mapping(target = "totalPrice", expression = "java(calculateTotalPrice(cart))")
+    @Mapping(target = "selectedTotalPrice", expression = "java(calculateSelectedTotalPrice(cart))")
+    CartResponse toCartResponse(Cart cart);
 
-        BigDecimal totalPrice = items.stream()
-                .map(CartItemResponse::getTotalPrice)
+    CartItemResponse toCartItemResponse(CartItem item);
+
+    @Named("calculateTotalItems")
+    default int calculateTotalItems(Cart cart) {
+        return cart.getItems().stream()
+                .mapToInt(CartItem::getQuantity)
+                .sum();
+    }
+
+    @Named("calculateSelectedItems")
+    default int calculateSelectedItems(Cart cart) {
+        return cart.getItems().stream()
+                .filter(item -> Boolean.TRUE.equals(item.getSelected()))
+                .mapToInt(CartItem::getQuantity)
+                .sum();
+    }
+
+    @Named("calculateTotalPrice")
+    default BigDecimal calculateTotalPrice(Cart cart) {
+        return cart.getItems().stream()
+                .map(CartItem::getTotalPrice)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
 
-        BigDecimal selectedTotalPrice = cart.getItems().stream()
+    @Named("calculateSelectedTotalPrice")
+    default BigDecimal calculateSelectedTotalPrice(Cart cart) {
+        return cart.getItems().stream()
                 .filter(item -> Boolean.TRUE.equals(item.getSelected()))
                 .map(CartItem::getTotalPrice)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        return CartResponse.builder()
-                .id(cart.getId())
-                .totalItems(cart.getItems().stream()
-                        .mapToInt(CartItem::getQuantity)
-                        .sum())
-                .selectedItems(cart.getItems().stream()
-                        .filter(item -> Boolean.TRUE.equals(item.getSelected()))
-                        .mapToInt(CartItem::getQuantity)
-                        .sum())
-                .totalPrice(totalPrice)
-                .selectedTotalPrice(selectedTotalPrice)
-                .items(items)
-                .build();
-    }
-
-    public CartItemResponse toCartItemResponse(CartItem item) {
-        return CartItemResponse.builder()
-                .id(item.getId())
-                .productType(item.getProductType())
-                .productId(item.getProductId())
-                .productName(item.getProductName())
-                .productImage(item.getProductImage())
-                .optionType(item.getOptionType())
-                .optionColor(item.getOptionColor())
-                .unitPrice(item.getUnitPrice())
-                .quantity(item.getQuantity())
-                .selected(item.getSelected())
-                .totalPrice(item.getTotalPrice())
-                .build();
     }
 }
