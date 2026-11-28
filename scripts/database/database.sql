@@ -309,3 +309,243 @@ CREATE INDEX IF NOT EXISTS idx_cart_items_cart_id
 
 CREATE INDEX IF NOT EXISTS idx_cart_items_product
     ON cart_items(product_type, product_id);
+
+-- ORDER MODULE
+
+BEGIN;
+
+-- Orders
+CREATE TABLE IF NOT EXISTS orders (
+    id                  VARCHAR(255) PRIMARY KEY,
+    order_code          VARCHAR(50) NOT NULL,
+    user_id             VARCHAR(255) NOT NULL,
+
+    status              VARCHAR(30) NOT NULL DEFAULT 'PENDING',
+    payment_status      VARCHAR(30) NOT NULL DEFAULT 'UNPAID',
+    payment_method      VARCHAR(30) NOT NULL DEFAULT 'COD',
+
+    subtotal            NUMERIC(19, 2) NOT NULL DEFAULT 0,
+    shipping_fee        NUMERIC(19, 2) NOT NULL DEFAULT 0,
+    discount_amount     NUMERIC(19, 2) NOT NULL DEFAULT 0,
+    total_amount        NUMERIC(19, 2) NOT NULL DEFAULT 0,
+
+    recipient_name      VARCHAR(255) NOT NULL,
+    recipient_phone     VARCHAR(30) NOT NULL,
+    province            VARCHAR(255) NOT NULL,
+    district            VARCHAR(255) NOT NULL,
+    ward                VARCHAR(255) NOT NULL,
+    address_line        VARCHAR(1000) NOT NULL,
+
+    note                TEXT,
+    cancel_reason       TEXT,
+
+    idempotency_key     VARCHAR(255),
+
+    version             BIGINT NOT NULL DEFAULT 0,
+
+    created_at          TIMESTAMP(6) WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at          TIMESTAMP(6) WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT uk_orders_order_code UNIQUE (order_code),
+
+    CONSTRAINT fk_orders_user
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+
+    CONSTRAINT ck_orders_status CHECK (
+        status IN (
+            'PENDING',
+            'CONFIRMED',
+            'PROCESSING',
+            'SHIPPING',
+            'DELIVERED',
+            'CANCELLED',
+            'RETURNED'
+        )
+    ),
+
+    CONSTRAINT ck_orders_payment_status CHECK (
+        payment_status IN (
+            'UNPAID',
+            'PENDING',
+            'PAID',
+            'FAILED',
+            'REFUNDED',
+            'PARTIALLY_REFUNDED'
+        )
+    ),
+
+    CONSTRAINT ck_orders_payment_method CHECK (
+        payment_method IN ('COD')
+    ),
+
+    CONSTRAINT ck_orders_subtotal CHECK (subtotal >= 0),
+    CONSTRAINT ck_orders_shipping_fee CHECK (shipping_fee >= 0),
+    CONSTRAINT ck_orders_discount CHECK (
+        discount_amount >= 0 AND discount_amount <= subtotal
+    ),
+    CONSTRAINT ck_orders_total CHECK (
+        total_amount = subtotal + shipping_fee - discount_amount
+        AND total_amount >= 0
+    )
+);
+
+CREATE INDEX IF NOT EXISTS idx_orders_user_id
+    ON orders(user_id);
+
+CREATE INDEX IF NOT EXISTS idx_orders_status
+    ON orders(status);
+
+CREATE INDEX IF NOT EXISTS idx_orders_payment_status
+    ON orders(payment_status);
+
+CREATE INDEX IF NOT EXISTS idx_orders_created_at
+    ON orders(created_at DESC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_orders_user_idempotency
+    ON orders(user_id, idempotency_key)
+    WHERE idempotency_key IS NOT NULL;
+
+
+-- Order Items
+CREATE TABLE IF NOT EXISTS order_items (
+    id              VARCHAR(255) PRIMARY KEY,
+    order_id        VARCHAR(255) NOT NULL,
+
+    product_type    VARCHAR(20) NOT NULL,
+    product_id      VARCHAR(255) NOT NULL,
+
+    product_name    VARCHAR(255) NOT NULL,
+    product_image   VARCHAR(1000),
+
+    option_key      VARCHAR(512) NOT NULL,
+    option_type     VARCHAR(255) NOT NULL,
+    option_color    VARCHAR(255),
+
+    unit_price      NUMERIC(19, 2) NOT NULL,
+    quantity        INTEGER NOT NULL,
+    total_price     NUMERIC(19, 2) NOT NULL,
+
+    CONSTRAINT fk_order_items_order
+        FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+
+    CONSTRAINT ck_order_items_product_type
+        CHECK (product_type IN ('PHONE', 'ACCESSORY')),
+
+    CONSTRAINT ck_order_items_unit_price
+        CHECK (unit_price >= 0),
+
+    CONSTRAINT ck_order_items_quantity
+        CHECK (quantity > 0),
+
+    CONSTRAINT ck_order_items_total
+        CHECK (total_price = unit_price * quantity)
+);
+
+CREATE INDEX IF NOT EXISTS idx_order_items_order_id
+    ON order_items(order_id);
+
+CREATE INDEX IF NOT EXISTS idx_order_items_product
+    ON order_items(product_type, product_id);
+
+
+-- Order Status History
+CREATE TABLE IF NOT EXISTS order_status_history (
+    id              VARCHAR(255) PRIMARY KEY,
+    order_id        VARCHAR(255) NOT NULL,
+
+    old_status      VARCHAR(30),
+    new_status      VARCHAR(30) NOT NULL,
+
+    changed_by      VARCHAR(255),
+    note            TEXT,
+
+    created_at      TIMESTAMP(6) WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_order_status_history_order
+        FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_order_status_history_order_id
+    ON order_status_history(order_id);
+
+CREATE INDEX IF NOT EXISTS idx_order_status_history_created_at
+    ON order_status_history(created_at);
+
+
+-- Phone Reservation
+-- Bảng này tương ứng với PhoneReservation entity hiện có.
+CREATE TABLE IF NOT EXISTS phone_reservation (
+    id              VARCHAR(255) PRIMARY KEY,
+    inventory_id    VARCHAR(255) NOT NULL,
+    order_id        VARCHAR(255) NOT NULL,
+
+    quantity        INTEGER NOT NULL,
+    status          VARCHAR(30) NOT NULL,
+
+    expires_at      TIMESTAMP(6) WITH TIME ZONE,
+    created_at      TIMESTAMP(6) WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP(6) WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_phone_reservation_inventory
+        FOREIGN KEY (inventory_id)
+        REFERENCES inventory_phone(id) ON DELETE RESTRICT,
+
+    CONSTRAINT fk_phone_reservation_order
+        FOREIGN KEY (order_id)
+        REFERENCES orders(id) ON DELETE CASCADE,
+
+    CONSTRAINT uk_phone_reservation_order_inventory
+        UNIQUE (order_id, inventory_id),
+
+    CONSTRAINT ck_phone_reservation_quantity
+        CHECK (quantity > 0),
+
+    CONSTRAINT ck_phone_reservation_status
+        CHECK (status IN ('RESERVED', 'CONFIRMED', 'RELEASED', 'EXPIRED'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_phone_reservation_order_id
+    ON phone_reservation(order_id);
+
+CREATE INDEX IF NOT EXISTS idx_phone_reservation_status_expiry
+    ON phone_reservation(status, expires_at);
+
+
+-- Accessory Reservation
+CREATE TABLE IF NOT EXISTS accessory_reservation (
+    id              VARCHAR(255) PRIMARY KEY,
+    inventory_id    VARCHAR(255) NOT NULL,
+    order_id        VARCHAR(255) NOT NULL,
+
+    quantity        INTEGER NOT NULL,
+    status          VARCHAR(30) NOT NULL,
+
+    expires_at      TIMESTAMP(6) WITH TIME ZONE,
+    created_at      TIMESTAMP(6) WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP(6) WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_accessory_reservation_inventory
+        FOREIGN KEY (inventory_id)
+        REFERENCES inventory_accessory(id) ON DELETE RESTRICT,
+
+    CONSTRAINT fk_accessory_reservation_order
+        FOREIGN KEY (order_id)
+        REFERENCES orders(id) ON DELETE CASCADE,
+
+    CONSTRAINT uk_accessory_reservation_order_inventory
+        UNIQUE (order_id, inventory_id),
+
+    CONSTRAINT ck_accessory_reservation_quantity
+        CHECK (quantity > 0),
+
+    CONSTRAINT ck_accessory_reservation_status
+        CHECK (status IN ('RESERVED', 'CONFIRMED', 'RELEASED', 'EXPIRED'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_accessory_reservation_order_id
+    ON accessory_reservation(order_id);
+
+CREATE INDEX IF NOT EXISTS idx_accessory_reservation_status_expiry
+    ON accessory_reservation(status, expires_at);
+
+COMMIT;

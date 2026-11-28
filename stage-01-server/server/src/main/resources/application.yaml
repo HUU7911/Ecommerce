@@ -82,6 +82,8 @@ brevo:
 app:
   file:
     download-prefix: "http://localhost:8888/api/v1/file/media/download/"
+  order:
+    shipping-fee: 30000
 
 # MinIO
 minio:

@@ -39,7 +39,16 @@ public enum ErrorCode {
     RESERVATION_ALREADY_PROCESSED(1025, "reservation already processed", HttpStatus.CONFLICT),
     INVENTORY_CONCURRENT_MODIFICATION(1026, "inventory concurrent modification", HttpStatus.CONFLICT),
     CART_NOT_FOUND(1027, "cart not found", HttpStatus.NOT_FOUND),
-    CART_ITEM_NOT_FOUND(1028, "cart item not found", HttpStatus.NOT_FOUND)
+    ORDER_NOT_FOUND(1029, "order not found", HttpStatus.NOT_FOUND),
+    CART_ITEM_NOT_FOUND(1028, "cart item not found", HttpStatus.NOT_FOUND),
+    ORDER_INVALID_STATUS(1030, "invalid order status transition", HttpStatus.CONFLICT),
+    ORDER_ALREADY_CANCELLED(1031, "order already cancelled", HttpStatus.CONFLICT),
+    ORDER_EMPTY_CART(1032, "no selected cart items", HttpStatus.BAD_REQUEST),
+    ORDER_ACCESS_DENIED(1033, "you cannot access this order", HttpStatus.FORBIDDEN),
+    ORDER_IDEMPOTENCY_CONFLICT(1034, "idempotency key conflict", HttpStatus.CONFLICT),
+    ORDER_INVALID_PAYMENT_METHOD(1035, "invalid payment method", HttpStatus.BAD_REQUEST),
+    ORDER_INVALID_AMOUNT(1036, "invalid order amount", HttpStatus.BAD_REQUEST),
+    ORDER_RESERVATION_NOT_FOUND(1037, "order reservation not found", HttpStatus.NOT_FOUND)
     ;
 
     private int code;
