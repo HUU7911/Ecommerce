@@ -1,0 +1,17 @@
+package com.huumod.ecommerce.cart.dto.request;
+
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class SelectCartItemRequest {
+
+    @NotNull
+    Boolean selected;
+}

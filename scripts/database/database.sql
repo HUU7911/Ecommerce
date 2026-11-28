@@ -254,3 +254,58 @@ CREATE INDEX IF NOT EXISTS idx_inventory_accessory_images_inventory_id
     ON inventory_accessory_images(inventory_accessory_id);
 
 COMMIT;
+
+-- Cart
+
+CREATE TABLE IF NOT EXISTS carts (
+    id          VARCHAR(255) PRIMARY KEY,
+    user_id     VARCHAR(255) NOT NULL,
+    created_at  TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    updated_at  TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+
+    CONSTRAINT uk_cart_user UNIQUE (user_id),
+    CONSTRAINT fk_cart_user
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_carts_user_id
+    ON carts(user_id);
+
+CREATE TABLE IF NOT EXISTS cart_items (
+    id           VARCHAR(255) PRIMARY KEY,
+    cart_id      VARCHAR(255) NOT NULL,
+    product_type VARCHAR(20) NOT NULL,
+    product_id   VARCHAR(255) NOT NULL,
+    option_key   VARCHAR(512) NOT NULL,
+    option_type  VARCHAR(255) NOT NULL,
+    option_color VARCHAR(255),
+    product_name VARCHAR(255) NOT NULL,
+    product_image VARCHAR(1000),
+    unit_price   NUMERIC(19, 2) NOT NULL,
+    quantity     INTEGER NOT NULL DEFAULT 1,
+    selected     BOOLEAN NOT NULL DEFAULT TRUE,
+    version      BIGINT NOT NULL DEFAULT 0,
+    created_at   TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    updated_at   TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+
+    CONSTRAINT fk_cart_items_cart
+        FOREIGN KEY (cart_id) REFERENCES carts(id) ON DELETE CASCADE,
+
+    CONSTRAINT uk_cart_product_option
+        UNIQUE (cart_id, product_type, product_id, option_key),
+
+    CONSTRAINT ck_cart_items_product_type
+        CHECK (product_type IN ('PHONE', 'ACCESSORY')),
+
+    CONSTRAINT ck_cart_items_quantity
+        CHECK (quantity > 0),
+
+    CONSTRAINT ck_cart_items_unit_price
+        CHECK (unit_price >= 0)
+);
+
+CREATE INDEX IF NOT EXISTS idx_cart_items_cart_id
+    ON cart_items(cart_id);
+
+CREATE INDEX IF NOT EXISTS idx_cart_items_product
+    ON cart_items(product_type, product_id);

@@ -37,7 +37,9 @@ public enum ErrorCode {
     RESERVATION_INVALID_STATUS(1023, "invalid reservation status", HttpStatus.CONFLICT),
     RESERVATION_EXPIRED(1024, "reservation expired", HttpStatus.CONFLICT),
     RESERVATION_ALREADY_PROCESSED(1025, "reservation already processed", HttpStatus.CONFLICT),
-    INVENTORY_CONCURRENT_MODIFICATION(1026, "inventory concurrent modification", HttpStatus.CONFLICT)
+    INVENTORY_CONCURRENT_MODIFICATION(1026, "inventory concurrent modification", HttpStatus.CONFLICT),
+    CART_NOT_FOUND(1027, "cart not found", HttpStatus.NOT_FOUND),
+    CART_ITEM_NOT_FOUND(1028, "cart item not found", HttpStatus.NOT_FOUND)
     ;
 
     private int code;
