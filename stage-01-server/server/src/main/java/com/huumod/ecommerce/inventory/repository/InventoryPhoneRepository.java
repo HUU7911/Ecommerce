@@ -26,14 +26,14 @@ public interface InventoryPhoneRepository extends JpaRepository<InventoryPhone, 
 
     @Query("""
         SELECT i FROM InventoryPhone i
-        WHERE i.status = com.huumod.ecommerce.inventory.enums.InventoryStatus.ACTIVE
+        WHERE i.status = InventoryStatus.ACTIVE
         AND i.quantity - i.reservedQuantity <= i.lowStockThreshold
     """)
     Page<InventoryPhone> findLowStock(Pageable pageable);
 
     @Query("""
         SELECT i FROM InventoryPhone i
-        WHERE i.status = com.huumod.ecommerce.inventory.enums.InventoryStatus.ACTIVE
+        WHERE i.status = InventoryStatus.ACTIVE
         AND i.quantity = i.reservedQuantity
     """)
     Page<InventoryPhone> findOutOfStock(Pageable pageable);
