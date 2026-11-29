@@ -58,8 +58,8 @@ public class UserService {
         Set<Role> roles = new HashSet<>();
         roleRepository.findById(RoleDefine.USER.name()).ifPresent(roles::add);
         user.setRoles(roles);
-        user.setCreatedAt(LocalDate.from(Instant.now()));
-        user.setModifiedAt(LocalDate.from(Instant.now()));
+        user.setCreatedAt(LocalDate.now());
+        user.setModifiedAt(LocalDate.now());
 
         user = userRepository.save(user);
 
@@ -100,8 +100,8 @@ public class UserService {
         Set<Role> roles = new HashSet<>();
         roleRepository.findById(RoleDefine.STAFF.name()).ifPresent(roles::add);
         user.setRoles(roles);
-        user.setCreatedAt(LocalDate.from(Instant.now()));
-        user.setModifiedAt(LocalDate.from(Instant.now()));
+        user.setCreatedAt(LocalDate.now());
+        user.setModifiedAt(LocalDate.now());
 
         user = userRepository.save(user);
 
@@ -137,7 +137,7 @@ public class UserService {
                 () -> new AppException(ErrorCode.USER_NOT_FOUND));
 
         userMapper.updateUser(user, request);
-        user.setModifiedAt(LocalDate.from(Instant.now()));
+        user.setModifiedAt(LocalDate.now());
 
         user = userRepository.save(user);
 

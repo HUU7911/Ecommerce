@@ -2,99 +2,174 @@ package com.huumod.ecommerce.contract.exception;
 
 import com.huumod.ecommerce.contract.ApiResponse;
 import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-import java.nio.file.AccessDeniedException;
-import java.util.Map;
 import java.util.Objects;
 
 @Slf4j
-@ControllerAdvice
+@RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    private static final String MIN_ATTRIBUTE = "min";
+    @ExceptionHandler(AppException.class)
+    public ResponseEntity<ApiResponse<?>> handleAppException(AppException exception) {
+        ErrorCode errorCode = exception.getErrorCode();
 
-    @ExceptionHandler(value = Exception.class)
-    ResponseEntity<ApiResponse> handleException(Exception e) {
-        ApiResponse apiResponse = new ApiResponse();
+        log.warn("Application error: code={}, message={}", errorCode.getCode(), errorCode.getMessage());
 
-        e.printStackTrace();
-
-        apiResponse.setCode(ErrorCode.UNCATEGORIZED_EXCEPTION.getCode());
-        apiResponse.setMessage(ErrorCode.UNCATEGORIZED_EXCEPTION.getMessage());
-
-        apiResponse.setMessage(e.getMessage());
-
-        return ResponseEntity
-                .badRequest()
-                .body(apiResponse);
+        return buildResponse(
+                errorCode.getHttpStatusCode(),
+                errorCode.getCode(),
+                errorCode.getMessage());
     }
 
-    @ExceptionHandler(value = AppException.class)
-    ResponseEntity<ApiResponse> handleException(AppException e) {
-        ErrorCode errorCode = e.getErrorCode();
-        ApiResponse apiResponse = new ApiResponse();
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiResponse<?>> handleAuthenticationException(AuthenticationException exception) {
+        ErrorCode errorCode = ErrorCode.UNAUTHENTICATED;
 
-        apiResponse.setCode(errorCode.getCode());
-        apiResponse.setMessage(errorCode.getMessage());
-
-        return  ResponseEntity
-                .status(errorCode.getHttpStatusCode())
-                .body(apiResponse);
+        return buildResponse(
+                errorCode.getHttpStatusCode(),
+                errorCode.getCode(),
+                errorCode.getMessage());
     }
 
-    @ExceptionHandler(value = AccessDeniedException.class)
-    ResponseEntity<ApiResponse> handleException(AccessDeniedException e) {
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiResponse<?>> handleAccessDeniedException(AccessDeniedException exception) {
         ErrorCode errorCode = ErrorCode.UNAUTHORIZED;
 
-        return ResponseEntity
-                .status(errorCode.getHttpStatusCode())
-                .body(ApiResponse.builder()
-                        .code(errorCode.getCode())
-                        .message(errorCode.getMessage())
-                        .build());
+        return buildResponse(
+                errorCode.getHttpStatusCode(),
+                errorCode.getCode(),
+                errorCode.getMessage());
     }
 
-    @ExceptionHandler(value = MethodArgumentNotValidException.class)
-    ResponseEntity<ApiResponse> handlingValidation(MethodArgumentNotValidException exception) {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<?>> handleValidationException(MethodArgumentNotValidException exception) {
+        FieldError fieldError = exception.getBindingResult().getFieldError();
 
-        String enumKey = exception.getFieldError().getDefaultMessage();
+        if (fieldError == null) {
+            ErrorCode errorCode = ErrorCode.INVALID_KEY;
+            return buildResponse(HttpStatus.BAD_REQUEST, errorCode.getCode(), errorCode.getMessage());
+        }
+
+        String errorKey = fieldError.getDefaultMessage();
+        ErrorCode errorCode = resolveErrorCode(errorKey);
+
+        String message = errorCode.getMessage();
+
+        try {
+            ConstraintViolation<?> violation = exception.getBindingResult()
+                    .getAllErrors()
+                    .getFirst()
+                    .unwrap(ConstraintViolation.class);
+
+            Object min = violation.getConstraintDescriptor().getAttributes().get("min");
+
+            if (min != null) {
+                message = message.replace("{min}", min.toString());
+            }
+
+            Object max = violation.getConstraintDescriptor().getAttributes().get("max");
+
+            if (max != null) {
+                message = message.replace("{max}", max.toString());
+            }
+        } catch (Exception ignored) {
+            log.debug("Cannot resolve validation attributes for field {}", fieldError.getField());
+        }
+
+        log.warn("Validation error: field={}, message={}", fieldError.getField(), message);
+
+        return buildResponse(HttpStatus.BAD_REQUEST, errorCode.getCode(), message);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ApiResponse<?>> handleConstraintViolationException(
+            ConstraintViolationException exception) {
+
+        String message = exception.getConstraintViolations()
+                .stream()
+                .map(ConstraintViolation::getMessage)
+                .findFirst()
+                .orElse(ErrorCode.INVALID_KEY.getMessage());
+
+        return buildResponse(HttpStatus.BAD_REQUEST, ErrorCode.INVALID_KEY.getCode(), message);
+    }
+
+    @ExceptionHandler({
+            MissingServletRequestPartException.class,
+            MissingServletRequestParameterException.class,
+            HttpMessageNotReadableException.class,
+            MethodArgumentTypeMismatchException.class
+    })
+    public ResponseEntity<ApiResponse<?>> handleBadRequestException(Exception exception) {
+        log.warn("Bad request: {}", exception.getMessage());
 
         ErrorCode errorCode = ErrorCode.INVALID_KEY;
 
-        Map attributes = null;
-
-        try {
-            errorCode = ErrorCode.valueOf(enumKey);
-
-            var constrainViolation = exception.getBindingResult().getAllErrors().getFirst()
-                    .unwrap(ConstraintViolation.class);
-
-            attributes = constrainViolation.getConstraintDescriptor().getAttributes();
-
-            log.info(attributes.toString());
-
-        } catch (IllegalArgumentException e) {
-
-        }
-
-        ApiResponse apiResponse = new ApiResponse();
-
-        apiResponse.setCode(errorCode.getCode());
-        apiResponse.setMessage(Objects.nonNull(attributes) ?
-                mappAttribute(errorCode.getMessage(), attributes)
-                : errorCode.getMessage());
-
-        return ResponseEntity.badRequest().body(apiResponse);
+        return buildResponse(HttpStatus.BAD_REQUEST, errorCode.getCode(), errorCode.getMessage());
     }
 
-    private String mappAttribute(String message, Map<String, Object> attributes) {
-        String minValue = attributes.get(MIN_ATTRIBUTE).toString();
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiResponse<?>> handleMaxUploadSizeExceededException(
+            MaxUploadSizeExceededException exception) {
 
-        return message.replace("{" + MIN_ATTRIBUTE + "}", minValue);
+        return buildResponse(
+                HttpStatus.PAYLOAD_TOO_LARGE,
+                HttpStatus.PAYLOAD_TOO_LARGE.value(),
+                "Uploaded file exceeds the maximum allowed size"
+        );
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiResponse<?>> handleUnexpectedException(Exception exception) {
+        log.error("Unexpected server error", exception);
+
+        ErrorCode errorCode = ErrorCode.UNCATEGORIZED_EXCEPTION;
+
+        return buildResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                errorCode.getCode(),
+                errorCode.getMessage()
+        );
+    }
+
+    private ErrorCode resolveErrorCode(String errorKey) {
+        if (Objects.isNull(errorKey)) {
+            return ErrorCode.INVALID_KEY;
+        }
+
+        try {
+            return ErrorCode.valueOf(errorKey);
+        } catch (IllegalArgumentException exception) {
+            return ErrorCode.INVALID_KEY;
+        }
+    }
+
+    private ResponseEntity<ApiResponse<?>> buildResponse(
+            HttpStatusCode status,
+            int code,
+            String message) {
+
+        ApiResponse<?> response = ApiResponse.builder()
+                .code(code)
+                .message(message)
+                .build();
+
+        return ResponseEntity.status(status).body(response);
     }
 }
