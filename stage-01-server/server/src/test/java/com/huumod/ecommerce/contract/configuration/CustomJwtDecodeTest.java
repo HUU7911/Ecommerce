@@ -15,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -72,19 +73,11 @@ class CustomJwtDecodeTest {
     }
 
     @Test
-    void decode_WhenIntrospectThrowsException_ShouldThrowJwtException() throws ParseException {
-        String token = "some-token";
-
+    void decode_WhenIntrospectThrowsParseException_ShouldThrowBadJwtException() throws ParseException {
         when(authenticationService.introspect(any(IntrospectRequest.class)))
-                .thenThrow(new IllegalStateException("Introspect failed"));
+                .thenThrow(new ParseException("bad token", 0));
 
-        JwtException exception = assertThrows(
-                JwtException.class,
-                () -> customJwtDecode.decode(token)
-        );
-
-        assertThat(exception.getMessage()).contains("Introspect failed");
-        verify(authenticationService).introspect(any(IntrospectRequest.class));
+        assertThrows(BadJwtException.class, () -> customJwtDecode.decode("garbage"));
     }
 
     @Test

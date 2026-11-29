@@ -7,17 +7,15 @@ import lombok.experimental.NonFinal;
 import org.jspecify.annotations.NullMarked;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.JwtException;
-import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.*;
+import org.springframework.stereotype.Component;
 
 import javax.crypto.spec.SecretKeySpec;
+import java.text.ParseException;
 import java.util.Objects;
 
-@Configuration
+@Component
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
 public class CustomJwtDecode implements JwtDecoder {
 
@@ -31,15 +29,19 @@ public class CustomJwtDecode implements JwtDecoder {
     @NullMarked
     @Override
     public Jwt decode(String token) throws JwtException {
+        boolean valid;
         try {
-            var introspect = authenticationService.introspect(IntrospectRequest.builder()
-                    .token(token)
-                    .build());
-            if (!introspect.isValid()) {
-                throw new JwtException("Invalid token");
-            }
+            valid = authenticationService
+                    .introspect(IntrospectRequest.builder().token(token).build())
+                    .isValid();
+        } catch (ParseException e) {
+            throw new BadJwtException("Malformed token", e);
         } catch (Exception e) {
-            throw new JwtException(e.getMessage());
+            throw new JwtException(e.getMessage(), e);
+        }
+
+        if (!valid) {
+            throw new BadJwtException("Invalid token");
         }
 
         if (Objects.isNull(nimbusJwtDecoder)) {

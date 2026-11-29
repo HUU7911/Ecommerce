@@ -37,9 +37,7 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class AuthenticationServiceTest {
 
-    private static final String SIGNER_KEY =
-            "01234567890123456789012345678901";
-
+    private static final String SIGNER_KEY = "01234567890123456789012345678901";
     private static final int VALID_DURATION = 3600;
     private static final int REFRESHABLE_DURATION = 7200;
 
@@ -59,16 +57,9 @@ class AuthenticationServiceTest {
 
     @BeforeEach
     void setUp() {
-        ReflectionTestUtils.setField(
-                authenticationService, "jwtSignerKey", SIGNER_KEY
-        );
-        ReflectionTestUtils.setField(
-                authenticationService, "jwtValidDuration", VALID_DURATION
-        );
-        ReflectionTestUtils.setField(
-                authenticationService, "jwtRefreshableDuration",
-                REFRESHABLE_DURATION
-        );
+        ReflectionTestUtils.setField(authenticationService, "jwtSignerKey", SIGNER_KEY);
+        ReflectionTestUtils.setField(authenticationService, "jwtValidDuration", VALID_DURATION);
+        ReflectionTestUtils.setField(authenticationService, "jwtRefreshableDuration", REFRESHABLE_DURATION);
 
         user = User.builder()
                 .id("user-001")
@@ -87,40 +78,33 @@ class AuthenticationServiceTest {
                 .password("password123")
                 .build();
 
-        when(userRepository.findByUsername("huumod"))
-                .thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("password123", "encoded-password"))
-                .thenReturn(true);
+        when(userRepository.findByUsername("huumod")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("password123", "encoded-password")).thenReturn(true);
 
-        AuthenticationResponse response =
-                authenticationService.authenticate(request);
+        AuthenticationResponse response = authenticationService.authenticate(request);
 
         assertThat(response.isAuthenticated()).isTrue();
         assertThat(response.getToken()).isNotBlank();
 
         SignedJWT jwt = SignedJWT.parse(response.getToken());
 
-        assertThat(jwt.getJWTClaimsSet().getSubject())
-                .isEqualTo("user-001");
+        assertThat(jwt.getJWTClaimsSet().getSubject()).isEqualTo("user-001");
 
         verify(userRepository).findByUsername("huumod");
         verify(passwordEncoder).matches("password123", "encoded-password");
     }
 
     @Test
-    void authenticate_WithEmail_ShouldReturnToken() throws Exception {
+    void authenticate_WithEmail_ShouldReturnToken()  {
         AuthenticationRequest request = AuthenticationRequest.builder()
                 .name("huu@example.com")
                 .password("password123")
                 .build();
 
-        when(userRepository.findByEmail("huu@example.com"))
-                .thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("password123", "encoded-password"))
-                .thenReturn(true);
+        when(userRepository.findByEmail("huu@example.com")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("password123", "encoded-password")).thenReturn(true);
 
-        AuthenticationResponse response =
-                authenticationService.authenticate(request);
+        AuthenticationResponse response = authenticationService.authenticate(request);
 
         assertThat(response.isAuthenticated()).isTrue();
         assertThat(response.getToken()).isNotBlank();
@@ -136,21 +120,14 @@ class AuthenticationServiceTest {
                 .password("wrong-password")
                 .build();
 
-        when(userRepository.findByUsername("huumod"))
-                .thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("wrong-password", "encoded-password"))
-                .thenReturn(false);
+        when(userRepository.findByUsername("huumod")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("wrong-password", "encoded-password")).thenReturn(false);
 
-        assertThatThrownBy(() ->
-                authenticationService.authenticate(request)
-        ).isInstanceOf(AppException.class)
-                .hasFieldOrPropertyWithValue(
-                        "errorCode", ErrorCode.UNAUTHENTICATED
-                );
+        assertThatThrownBy(() -> authenticationService.authenticate(request))
+                .isInstanceOf(AppException.class)
+                .hasFieldOrPropertyWithValue("errorCode", ErrorCode.UNAUTHENTICATED);
 
-        verify(passwordEncoder).matches(
-                "wrong-password", "encoded-password"
-        );
+        verify(passwordEncoder).matches("wrong-password", "encoded-password");
     }
 
     // ==================== GENERATE TOKEN ====================
@@ -162,25 +139,19 @@ class AuthenticationServiceTest {
         SignedJWT jwt = SignedJWT.parse(token);
         JWTClaimsSet claims = jwt.getJWTClaimsSet();
 
-        assertThat(jwt.verify(
-                new com.nimbusds.jose.crypto.MACVerifier(SIGNER_KEY.getBytes())
-        )).isTrue();
+        assertThat(jwt.verify(new com.nimbusds.jose.crypto.MACVerifier(SIGNER_KEY.getBytes()))).isTrue();
 
         assertThat(claims.getSubject()).isEqualTo("user-001");
-        assertThat(claims.getIssuer()).isEqualTo("huumod.com");
+        assertThat(claims.getIssuer()).isEqualTo("https://huumod.com");
         assertThat(claims.getJWTID()).isNotBlank();
         assertThat(claims.getStringClaim("scope")).isEmpty();
 
-        assertThat(claims.getExpirationTime())
-                .isAfter(claims.getIssueTime());
+        assertThat(claims.getExpirationTime()).isAfter(claims.getIssueTime());
 
-        assertThat(claims.getExpirationTime().getTime())
-                .isCloseTo(
-                        Instant.now()
-                                .plusSeconds(VALID_DURATION)
-                                .toEpochMilli(),
-                        within(5000L)
-                );
+        assertThat(claims.getExpirationTime().getTime()).isCloseTo(Instant.now()
+                        .plusSeconds(VALID_DURATION)
+                        .toEpochMilli(),
+                within(5000L));
     }
 
     @Test
@@ -188,11 +159,9 @@ class AuthenticationServiceTest {
         String token1 = authenticationService.generateToken(user);
         String token2 = authenticationService.generateToken(user);
 
-        String jti1 = SignedJWT.parse(token1)
-                .getJWTClaimsSet().getJWTID();
+        String jti1 = SignedJWT.parse(token1).getJWTClaimsSet().getJWTID();
 
-        String jti2 = SignedJWT.parse(token2)
-                .getJWTClaimsSet().getJWTID();
+        String jti2 = SignedJWT.parse(token2).getJWTClaimsSet().getJWTID();
 
         assertThat(jti1).isNotEqualTo(jti2);
     }
@@ -206,29 +175,23 @@ class AuthenticationServiceTest {
         SignedJWT result = authenticationService.verifyToken(token, false);
 
         assertThat(result).isNotNull();
-        assertThat(result.getJWTClaimsSet().getSubject())
-                .isEqualTo("user-001");
+        assertThat(result.getJWTClaimsSet().getSubject()).isEqualTo("user-001");
 
-        verify(invalidateTokenRepository)
-                .existsById(result.getJWTClaimsSet().getJWTID());
+        verify(invalidateTokenRepository).existsById(result.getJWTClaimsSet().getJWTID());
     }
 
     @Test
-    void verifyToken_WithInvalidSignature_ShouldThrowException() throws Exception {
+    void verifyToken_WithInvalidSignature_ShouldThrowException() {
         String token = authenticationService.generateToken(user);
 
         String[] parts = token.split("\\.");
-        parts[2] = (parts[2].charAt(0) == 'A' ? "B" : "A")
-                + parts[2].substring(1);
+        parts[2] = (parts[2].charAt(0) == 'A' ? "B" : "A") + parts[2].substring(1);
 
         String invalidToken = String.join(".", parts);
 
-        assertThatThrownBy(() ->
-                authenticationService.verifyToken(invalidToken, false)
-        ).isInstanceOf(AppException.class)
-                .hasFieldOrPropertyWithValue(
-                        "errorCode", ErrorCode.UNAUTHENTICATED
-                );
+        assertThatThrownBy(() -> authenticationService.verifyToken(invalidToken, false))
+                .isInstanceOf(AppException.class)
+                .hasFieldOrPropertyWithValue("errorCode", ErrorCode.UNAUTHENTICATED);
     }
 
     @Test
@@ -238,33 +201,25 @@ class AuthenticationServiceTest {
                 Instant.now().minus(2, ChronoUnit.HOURS)
         );
 
-        assertThatThrownBy(() ->
-                authenticationService.verifyToken(token, false)
-        ).isInstanceOf(AppException.class);
+        assertThatThrownBy(() -> authenticationService.verifyToken(token, false))
+                .isInstanceOf(AppException.class);
     }
 
     @Test
-    void verifyToken_WithInvalidatedToken_ShouldThrowException()
-            throws Exception {
+    void verifyToken_WithInvalidatedToken_ShouldThrowException() throws Exception {
         String token = authenticationService.generateToken(user);
 
-        String jti = SignedJWT.parse(token)
-                .getJWTClaimsSet().getJWTID();
+        String jti = SignedJWT.parse(token).getJWTClaimsSet().getJWTID();
 
-        when(invalidateTokenRepository.existsById(jti))
-                .thenReturn(true);
+        when(invalidateTokenRepository.existsById(jti)).thenReturn(true);
 
-        assertThatThrownBy(() ->
-                authenticationService.verifyToken(token, false)
-        ).isInstanceOf(AppException.class)
-                .hasFieldOrPropertyWithValue(
-                        "errorCode", ErrorCode.UNAUTHENTICATED
-                );
+        assertThatThrownBy(() -> authenticationService.verifyToken(token, false))
+                .isInstanceOf(AppException.class)
+                .hasFieldOrPropertyWithValue("errorCode", ErrorCode.UNAUTHENTICATED);
     }
 
     @Test
-    void verifyToken_WithRefreshMode_ShouldAcceptExpiredAccessToken()
-            throws Exception {
+    void verifyToken_WithRefreshMode_ShouldAcceptExpiredAccessToken() throws Exception {
         String token = createToken(
                 Instant.now().minus(90, ChronoUnit.MINUTES),
                 Instant.now().minus(30, ChronoUnit.MINUTES)
@@ -272,77 +227,62 @@ class AuthenticationServiceTest {
 
         SignedJWT result = authenticationService.verifyToken(token, true);
 
-        assertThat(result.getJWTClaimsSet().getSubject())
-                .isEqualTo("user-001");
+        assertThat(result.getJWTClaimsSet().getSubject()).isEqualTo("user-001");
     }
 
     @Test
-    void verifyToken_WithExpiredRefreshWindow_ShouldThrowException()
-            throws Exception {
+    void verifyToken_WithExpiredRefreshWindow_ShouldThrowException() throws Exception {
         String token = createToken(
                 Instant.now().minus(3, ChronoUnit.HOURS),
                 Instant.now().minus(2, ChronoUnit.HOURS)
         );
 
-        assertThatThrownBy(() ->
-                authenticationService.verifyToken(token, true)
-        ).isInstanceOf(AppException.class);
+        assertThatThrownBy(() -> authenticationService.verifyToken(token, true))
+                .isInstanceOf(AppException.class);
     }
 
     // ==================== REFRESH TOKEN ====================
 
     @Test
-    void refreshToken_WithValidToken_ShouldReturnNewToken()
-            throws Exception {
+    void refreshToken_WithValidToken_ShouldReturnNewToken() throws Exception {
         String oldToken = authenticationService.generateToken(user);
 
-        when(userRepository.findById("user-001"))
-                .thenReturn(Optional.of(user));
+        when(userRepository.findById("user-001")).thenReturn(Optional.of(user));
 
         JwtRequest request = JwtRequest.builder()
                 .token(oldToken)
                 .build();
 
-        AuthenticationResponse response =
-                authenticationService.refreshToken(request);
+        AuthenticationResponse response = authenticationService.refreshToken(request);
 
         assertThat(response.isAuthenticated()).isTrue();
         assertThat(response.getToken()).isNotBlank();
         assertThat(response.getToken()).isNotEqualTo(oldToken);
 
-        String oldJti = SignedJWT.parse(oldToken)
-                .getJWTClaimsSet().getJWTID();
+        String oldJti = SignedJWT.parse(oldToken).getJWTClaimsSet().getJWTID();
 
-        String newJti = SignedJWT.parse(response.getToken())
-                .getJWTClaimsSet().getJWTID();
+        String newJti = SignedJWT.parse(response.getToken()).getJWTClaimsSet().getJWTID();
 
         assertThat(newJti).isNotEqualTo(oldJti);
 
-        verify(invalidateTokenRepository).save(
-                argThat(token -> token.getId().equals(oldJti))
-        );
-
+        verify(invalidateTokenRepository)
+                .save(argThat(token -> token.getId().equals(oldJti)));
         verify(userRepository).findById("user-001");
     }
 
     @Test
-    void refreshToken_WithNonexistentUser_ShouldThrowException()
-            throws Exception {
+    void refreshToken_WithNonexistentUser_ShouldThrowException() {
         String oldToken = authenticationService.generateToken(user);
 
-        when(userRepository.findById("user-001"))
-                .thenReturn(Optional.empty());
+        when(userRepository.findById("user-001")).thenReturn(Optional.empty());
 
         JwtRequest request = JwtRequest.builder()
                 .token(oldToken)
                 .build();
 
-        assertThatThrownBy(() ->
-                authenticationService.refreshToken(request)
-        ).isInstanceOf(AppException.class)
-                .hasFieldOrPropertyWithValue(
-                        "errorCode", ErrorCode.USER_NOT_FOUND
-                );
+        assertThatThrownBy(() -> authenticationService.refreshToken(request))
+                .isInstanceOf(AppException.class)
+                .hasFieldOrPropertyWithValue("errorCode", ErrorCode.USER_NOT_FOUND);
     }
 
     // ==================== LOGOUT ====================
@@ -351,15 +291,13 @@ class AuthenticationServiceTest {
     void logout_WithValidToken_ShouldInvalidateToken() throws Exception {
         String token = authenticationService.generateToken(user);
 
-        authenticationService.logout(
-                JwtRequest.builder().token(token).build()
-        );
+        authenticationService.logout(JwtRequest.builder()
+                .token(token)
+                .build());
 
-        String jti = SignedJWT.parse(token)
-                .getJWTClaimsSet().getJWTID();
+        String jti = SignedJWT.parse(token).getJWTClaimsSet().getJWTID();
 
-        ArgumentCaptor<InvalidateToken> captor =
-                ArgumentCaptor.forClass(InvalidateToken.class);
+        ArgumentCaptor<InvalidateToken> captor = ArgumentCaptor.forClass(InvalidateToken.class);
 
         verify(invalidateTokenRepository).save(captor.capture());
 
@@ -373,12 +311,9 @@ class AuthenticationServiceTest {
                 .token("invalid-token")
                 .build();
 
-        assertThatThrownBy(() ->
-                authenticationService.logout(request)
-        ).isInstanceOf(AppException.class)
-                .hasFieldOrPropertyWithValue(
-                        "errorCode", ErrorCode.UNAUTHENTICATED
-                );
+        assertThatThrownBy(
+                () -> authenticationService.logout(request)).isInstanceOf(AppException.class)
+                .hasFieldOrPropertyWithValue("errorCode", ErrorCode.UNAUTHENTICATED);
 
         verify(invalidateTokenRepository, never()).save(any());
     }
@@ -393,48 +328,40 @@ class AuthenticationServiceTest {
                 .token(token)
                 .build();
 
-        IntrospectResponse response =
-                authenticationService.introspect(request);
+        IntrospectResponse response = authenticationService.introspect(request);
 
         assertThat(response.isValid()).isTrue();
     }
 
     @Test
-    void introspect_WithInvalidSignature_ShouldReturnValidFalse()
-            throws Exception {
+    void introspect_WithInvalidSignature_ShouldReturnValidFalse() throws Exception {
         String token = authenticationService.generateToken(user);
 
         String[] parts = token.split("\\.");
-        parts[2] = (parts[2].charAt(0) == 'A' ? "B" : "A")
-                + parts[2].substring(1);
+        parts[2] = (parts[2].charAt(0) == 'A' ? "B" : "A") + parts[2].substring(1);
 
         IntrospectRequest request = IntrospectRequest.builder()
                 .token(String.join(".", parts))
                 .build();
 
-        IntrospectResponse response =
-                authenticationService.introspect(request);
+        IntrospectResponse response = authenticationService.introspect(request);
 
         assertThat(response.isValid()).isFalse();
     }
 
     @Test
-    void introspect_WithInvalidatedToken_ShouldReturnValidFalse()
-            throws Exception {
+    void introspect_WithInvalidatedToken_ShouldReturnValidFalse() throws Exception {
         String token = authenticationService.generateToken(user);
 
-        String jti = SignedJWT.parse(token)
-                .getJWTClaimsSet().getJWTID();
+        String jti = SignedJWT.parse(token).getJWTClaimsSet().getJWTID();
 
-        when(invalidateTokenRepository.existsById(jti))
-                .thenReturn(true);
+        when(invalidateTokenRepository.existsById(jti)).thenReturn(true);
 
         IntrospectRequest request = IntrospectRequest.builder()
                 .token(token)
                 .build();
 
-        IntrospectResponse response =
-                authenticationService.introspect(request);
+        IntrospectResponse response = authenticationService.introspect(request);
 
         assertThat(response.isValid()).isFalse();
     }
@@ -445,7 +372,7 @@ class AuthenticationServiceTest {
             throws JOSEException {
         JWTClaimsSet claims = new JWTClaimsSet.Builder()
                 .subject("user-001")
-                .issuer("huumod.com")
+                .issuer("https://huumod.com")
                 .issueTime(Date.from(issuedAt))
                 .expirationTime(Date.from(expiresAt))
                 .jwtID("test-jti-" + issuedAt.toEpochMilli())

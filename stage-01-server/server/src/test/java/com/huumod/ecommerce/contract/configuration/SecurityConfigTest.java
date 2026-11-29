@@ -3,8 +3,10 @@ package com.huumod.ecommerce.contract.configuration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
+import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -17,13 +19,27 @@ import java.time.Instant;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(controllers = SecurityConfigTest.TestController.class)
-@Import(SecurityConfig.class)
+@WebMvcTest
+@Import({
+        SecurityConfig.class,
+        SecurityConfigTest.TestController.class
+})
 class SecurityConfigTest {
+
+    /**
+     * Cấu hình gốc riêng cho test.
+     * Có class này thì Spring không tìm ServerApplication nữa,
+     * nên @EnableFeignClients (Brevo), JPA, ... sẽ không được nạp.
+     */
+    @Configuration
+    static class TestApplication {
+    }
 
     @Autowired
     private MockMvc mockMvc;
@@ -46,6 +62,8 @@ class SecurityConfigTest {
         when(customJwtDecode.decode(token)).thenReturn(createJwt(token, scope));
     }
 
+    // ---------- Public endpoints ----------
+
     @Test
     void postAuthEndpoint_WithoutToken_ShouldAllowAccess() throws Exception {
         mockMvc.perform(post("/auth/test"))
@@ -66,6 +84,8 @@ class SecurityConfigTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string("search"));
     }
+
+    // ---------- Protected endpoints ----------
 
     @Test
     void getAuthEndpoint_WithoutToken_ShouldReturnUnauthorized() throws Exception {
@@ -88,6 +108,28 @@ class SecurityConfigTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string("protected"));
     }
+
+    @Test
+    void getProtectedEndpoint_WithInvalidToken_ShouldReturnUnauthorized() throws Exception {
+        when(customJwtDecode.decode("bad-token"))
+                .thenThrow(new BadJwtException("Invalid token"));
+
+        mockMvc.perform(get("/__test/protected")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer bad-token"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void postProtectedEndpoint_WithoutCsrfToken_ShouldAllowAccessWithValidJwt() throws Exception {
+        mockJwt("user-token", "ROLE_USER");
+
+        mockMvc.perform(post("/__test/protected")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer user-token"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("protected"));
+    }
+
+    // ---------- Role-based access ----------
 
     @Test
     void getInventory_WithUserRole_ShouldReturnForbidden() throws Exception {
@@ -118,25 +160,7 @@ class SecurityConfigTest {
                 .andExpect(content().string("inventory"));
     }
 
-    @Test
-    void getProtectedEndpoint_WithInvalidToken_ShouldReturnUnauthorized() throws Exception {
-        when(customJwtDecode.decode("bad-token"))
-                .thenThrow(new JwtException("Invalid token"));
-
-        mockMvc.perform(get("/__test/protected")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer bad-token"))
-                .andExpect(status().isUnauthorized());
-    }
-
-    @Test
-    void postProtectedEndpoint_WithoutCsrfToken_ShouldAllowAccessWithValidJwt() throws Exception {
-        mockJwt("user-token", "ROLE_USER");
-
-        mockMvc.perform(post("/__test/protected")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer user-token"))
-                .andExpect(status().isOk())
-                .andExpect(content().string("protected"));
-    }
+    // ---------- CORS ----------
 
     @Test
     void cors_WithAllowedOrigin_ShouldAllowRequest() throws Exception {
@@ -149,6 +173,8 @@ class SecurityConfigTest {
                         "http://localhost:5173"
                 ));
     }
+
+    // ---------- Dummy controller ----------
 
     @RestController
     static class TestController {

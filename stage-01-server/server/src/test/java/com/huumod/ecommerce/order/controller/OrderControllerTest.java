@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ExtendWith(MockitoExtension.class)
 class OrderControllerTest {
 
-    private static final String BASE_URL = "/api/v1/orders";
+    private static final String BASE_URL = "/orders";
 
     @Mock
     OrderService orderService;
