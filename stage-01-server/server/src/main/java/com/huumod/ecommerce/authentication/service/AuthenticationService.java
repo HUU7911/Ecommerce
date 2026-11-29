@@ -119,13 +119,12 @@ public class AuthenticationService {
     }
 
     public IntrospectResponse introspect(IntrospectRequest request)
-            throws AppException, ParseException {
-        var token = request.getToken();
-
-        boolean valid = true;
+            throws ParseException {
+        boolean valid;
         try {
-            verifyToken(token, true);
-        }catch (JOSEException e) {
+            verifyToken(request.getToken(), true);
+            valid = true;
+        } catch (JOSEException | AppException e) {
             valid = false;
         }
 
@@ -139,7 +138,7 @@ public class AuthenticationService {
 
         JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
                 .subject(user.getId())
-                .issuer("huumod.com")
+                .issuer("https://huumod.com")
                 .issueTime(new Date())
                 .expirationTime(new Date(Instant.now().plus(jwtValidDuration, ChronoUnit.SECONDS)
                         .toEpochMilli())
