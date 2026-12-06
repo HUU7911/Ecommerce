@@ -47,10 +47,6 @@ class RateLimiterFilterTest {
         filter = new RateLimiterFilter();
     }
 
-    // ------------------------------------------------------------------
-    // Helpers
-    // ------------------------------------------------------------------
-
     private record Result(MockHttpServletResponse response, boolean passedThrough) {
         int status() {
             return response.getStatus();
@@ -93,10 +89,6 @@ class RateLimiterFilterTest {
         }
         throw new AssertionError("Bucket was never exhausted for " + servletPath);
     }
-
-    // ------------------------------------------------------------------
-    // Strict bucket: /auth/** and /users/create
-    // ------------------------------------------------------------------
 
     @Test
     @DisplayName("/auth/login: allows exactly 5 requests, then returns 429")
@@ -143,10 +135,6 @@ class RateLimiterFilterTest {
         }
     }
 
-    // ------------------------------------------------------------------
-    // General bucket
-    // ------------------------------------------------------------------
-
     @Test
     @DisplayName("General endpoint: allows a burst of 20 requests")
     void generalEndpoint_allowsBurstOfTwenty() throws Exception {
@@ -162,9 +150,6 @@ class RateLimiterFilterTest {
     void generalEndpoint_blocksAfterBurst() throws Exception {
         int allowed = 0;
         int blocked = 0;
-
-        // The general bucket refills at 10 tokens/s, so a tight loop may let at most
-        // a token or two through on top of the 20-token burst.
         for (int i = 0; i < 40; i++) {
             if (send("/search/product", IP_A).blocked()) {
                 blocked++;
@@ -186,10 +171,6 @@ class RateLimiterFilterTest {
         assertThat(send("/auth/login", IP_A).blocked()).isTrue();
         assertThat(send("/search/product", IP_A).blocked()).isFalse();
     }
-
-    // ------------------------------------------------------------------
-    // Client identity
-    // ------------------------------------------------------------------
 
     @Test
     @DisplayName("Different IPs have independent buckets")
