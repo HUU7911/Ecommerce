@@ -37,12 +37,18 @@ public class RateLimiterFilter extends OncePerRequestFilter {
 
     private static Bucket generalBucket() {
         return Bucket.builder().addLimit(Bandwidth.builder()
-                .capacity(20).refillGreedy(10, Duration.ofSeconds(1)).build()).build();
+                .capacity(20)
+                .refillGreedy(10, Duration.ofSeconds(1))
+                        .build())
+                .build();
     }
 
     private static Bucket strictBucket() {
         return Bucket.builder().addLimit(Bandwidth.builder()
-                .capacity(5).refillGreedy(5, Duration.ofMinutes(1)).build()).build();
+                .capacity(5)
+                .refillGreedy(5, Duration.ofMinutes(1))
+                        .build())
+                .build();
     }
 
     @NullMarked
