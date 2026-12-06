@@ -1,5 +1,7 @@
 package com.huumod.ecommerce.contract.configuration;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.ConsumptionProbe;
@@ -17,49 +19,56 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.time.Duration;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RateLimiterFilter extends OncePerRequestFilter {
 
-    Map<String, Bucket> bucketMap = new ConcurrentHashMap<>();
+    Cache<String, Bucket> general = cache();
+    Cache<String, Bucket> strict = cache();
 
-    private Bucket bucket() {
-        return Bucket.builder()
-                .addLimit(Bandwidth.builder()
-                        .capacity(10)
-                        .refillGreedy(5, Duration.ofSeconds(1))
-                        .build())
+    private static Cache<String, Bucket> cache() {
+        return Caffeine.newBuilder()
+                .expireAfterAccess(Duration.ofMinutes(10))
+                .maximumSize(100_000)
                 .build();
+    }
+
+    private static Bucket generalBucket() {
+        return Bucket.builder().addLimit(Bandwidth.builder()
+                .capacity(20).refillGreedy(10, Duration.ofSeconds(1)).build()).build();
+    }
+
+    private static Bucket strictBucket() {
+        return Bucket.builder().addLimit(Bandwidth.builder()
+                .capacity(5).refillGreedy(5, Duration.ofMinutes(1)).build()).build();
     }
 
     @NullMarked
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
             throws ServletException, IOException {
 
-        String key = clientKey(request);
-        Bucket bucket = bucketMap.computeIfAbsent(key, keys -> bucket());
+        String path = req.getServletPath();
+        boolean sensitive = path.startsWith("/auth/") || path.equals("/users/create");
+
+        String ip = req.getRemoteAddr();
+        Bucket bucket = sensitive
+                ? strict.get(ip, k -> strictBucket())
+                : general.get(ip, k -> generalBucket());
+
         ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
-
         if (probe.isConsumed()) {
-            response.setHeader("X-RateLimit-Remaining", String.valueOf(probe.getRemainingTokens()));
-            filterChain.doFilter(request, response);
-        }else {
-            long waitSeconds = Math.max(1, probe.getNanosToWaitForRefill() / 1_000_000_000);
-            response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
-            response.setHeader("Retry-after", String.valueOf(waitSeconds));
-            response.getWriter().write("Too many request");
+            res.setHeader("X-RateLimit-Remaining", String.valueOf(probe.getRemainingTokens()));
+            chain.doFilter(req, res);
+            return;
         }
-    }
 
-    private String clientKey(HttpServletRequest request) {
-        String apiKey = request.getHeader("X-API-key");
-        return apiKey != null
-                ? apiKey
-                : request.getRemoteAddr();
+        long wait = Math.max(1, (long) Math.ceil(probe.getNanosToWaitForRefill() / 1e9));
+        res.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+        res.setHeader("Retry-After", String.valueOf(wait));
+        res.setContentType("application/json;charset=UTF-8");
+        res.getWriter().write("{\"code\":429,\"message\":\"Too many requests\"}");
     }
 }

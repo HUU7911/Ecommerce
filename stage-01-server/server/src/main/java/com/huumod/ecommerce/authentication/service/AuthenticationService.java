@@ -54,9 +54,10 @@ public class AuthenticationService {
     InvalidateTokenRepository invalidateTokenRepository;
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) throws AppException {
-        var user = (request.getName().contains("@"))
-                ? userRepository.findByEmail(request.getName()).orElse(null)
-                : userRepository.findByUsername(request.getName()).orElse(null);
+        var user = (request.getName().contains("@")
+                ? userRepository.findByEmail(request.getName())
+                : userRepository.findByUsername(request.getName()))
+                .orElseThrow(() -> new AppException(ErrorCode.UNAUTHENTICATED));
 
         var authenticated = passwordEncoder.matches(request.getPassword(), user.getPassword());
 
