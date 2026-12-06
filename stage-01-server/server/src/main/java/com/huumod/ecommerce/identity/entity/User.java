@@ -2,6 +2,7 @@ package com.huumod.ecommerce.identity.entity;
 
 import com.huumod.ecommerce.identity.convert.EncryptConvertor;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -40,6 +41,7 @@ public class User {
     String lastName;
 
     @Convert(converter = EncryptConvertor.class)
+    @Email
     String email;
 
     LocalDate birthDate;
