@@ -2,23 +2,19 @@ spring:
   application:
     name: server
   # Elasticsearch
-  ssl:
-    bundle:
-      pem:
-        elastic:
-          truststore:
-            certificate: ${SSL}
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  cache:
+    type: redis
+    redis:
+      time-to-live: 10m
+      cache-null-values: false
   elasticsearch:
-    uris: https://localhost:9200
+    uris: http://localhost:9200
     username: elastic
     password: ${ELASTIC_PASSWORD}
-    restclient:
-      ssl:
-        bundle: elastic
-    data:
-      elasticsearch:
-        repositories:
-          enabled: true
   # Open feign
   cloud:
     openfeign:
