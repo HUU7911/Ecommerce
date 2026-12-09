@@ -32,5 +32,7 @@ public class Profile {
 
     String email;
 
+    String avatar;
+
     LocalDate birthDate;
 }
