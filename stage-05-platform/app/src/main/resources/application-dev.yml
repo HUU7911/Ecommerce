@@ -1,0 +1,16 @@
+# Local development only. Activate with SPRING_PROFILES_ACTIVE=dev
+spring:
+  flyway:
+    locations: classpath:db/migration/identity,classpath:db/migration/catalog,classpath:db/migration/commerce,classpath:db/seed
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:dev-only-secret-do-not-use-in-production-0123456789}
+    bootstrap-admin:
+      email: ${ADMIN_EMAIL:admin@onetechphone.local}
+      password: ${ADMIN_PASSWORD:Admin@12345}
+
+logging:
+  level:
+    com.ecommerce: DEBUG

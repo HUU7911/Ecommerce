@@ -1,0 +1,9 @@
+# Production: every secret must come from the environment (JWT_SECRET, DB_*, ADMIN_* ...).
+spring:
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    root: INFO
+    com.ecommerce: INFO
