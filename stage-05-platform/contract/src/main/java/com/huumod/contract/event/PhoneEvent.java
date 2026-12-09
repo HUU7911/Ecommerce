@@ -1,8 +1,5 @@
 package com.huumod.contract.event;
 
-import com.huumod.ecommerce.contract.event.CategoryEvent;
-import com.huumod.ecommerce.contract.event.PhoneEventDetail;
-import com.huumod.ecommerce.contract.event.PhoneEventOption;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 

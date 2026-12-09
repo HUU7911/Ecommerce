@@ -1,10 +1,10 @@
 
 package com.huumod.cart.mapper;
 
-import com.huumod.ecommerce.cart.dto.response.CartItemResponse;
-import com.huumod.ecommerce.cart.dto.response.CartResponse;
-import com.huumod.ecommerce.cart.entity.Cart;
-import com.huumod.ecommerce.cart.entity.CartItem;
+import com.huumod.cart.dto.response.CartItemResponse;
+import com.huumod.cart.dto.response.CartResponse;
+import com.huumod.cart.entity.Cart;
+import com.huumod.cart.entity.CartItem;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;

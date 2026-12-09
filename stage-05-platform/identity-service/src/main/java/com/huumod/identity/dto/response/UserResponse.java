@@ -1,6 +1,6 @@
 package com.huumod.identity.dto.response;
 
-import com.huumod.ecommerce.identity.entity.Role;
+import com.huumod.identity.entity.Role;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 

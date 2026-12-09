@@ -1,6 +1,6 @@
 package com.huumod.cart.repository;
 
-import com.huumod.ecommerce.cart.entity.Cart;
+import com.huumod.cart.entity.Cart;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;

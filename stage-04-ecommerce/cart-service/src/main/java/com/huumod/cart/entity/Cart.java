@@ -1,6 +1,5 @@
 package com.huumod.cart.entity;
 
-import com.huumod.ecommerce.cart.entity.CartItem;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;

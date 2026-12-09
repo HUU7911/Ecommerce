@@ -1,6 +1,6 @@
 package com.huumod.cart.repository;
 
-import com.huumod.ecommerce.cart.entity.CartItem;
+import com.huumod.cart.entity.CartItem;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

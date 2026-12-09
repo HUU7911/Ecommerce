@@ -1,17 +1,17 @@
 package com.huumod.cart.service;
 
-import com.huumod.ecommerce.cart.dto.request.AddCartItemRequest;
-import com.huumod.ecommerce.cart.entity.ResolvedCartProduct;
-import com.huumod.ecommerce.contract.constant.InventoryStatus;
-import com.huumod.ecommerce.contract.constant.ProductType;
-import com.huumod.ecommerce.contract.exception.AppException;
-import com.huumod.ecommerce.contract.exception.ErrorCode;
-import com.huumod.ecommerce.inventory.repository.InventoryAccessoryRepository;
-import com.huumod.ecommerce.inventory.repository.InventoryPhoneRepository;
-import com.huumod.ecommerce.product.entity.AccessoryOption;
-import com.huumod.ecommerce.product.entity.PhoneOption;
-import com.huumod.ecommerce.product.repository.AccessoryRepository;
-import com.huumod.ecommerce.product.repository.PhoneRepository;
+import com.huumod.cart.dto.request.AddCartItemRequest;
+import com.huumod.cart.entity.ResolvedCartProduct;
+import com.huumod.contract.constant.InventoryStatus;
+import com.huumod.contract.constant.ProductType;
+import com.huumod.contract.exception.AppException;
+import com.huumod.contract.exception.ErrorCode;
+import com.huumod.inventory.repository.InventoryAccessoryRepository;
+import com.huumod.inventory.repository.InventoryPhoneRepository;
+import com.huumod.product.entity.AccessoryOption;
+import com.huumod.product.entity.PhoneOption;
+import com.huumod.product.repository.AccessoryRepository;
+import com.huumod.product.repository.PhoneRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -20,6 +20,9 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.Objects;
+
+import static com.huumod.contract.constant.ProductType.ACCESSORY;
+import static com.huumod.contract.constant.ProductType.PHONE;
 
 @Component
 @RequiredArgsConstructor
@@ -57,14 +60,14 @@ public class CartProductResolver {
         validateInventory(inventory.getStatus(), inventory.getAvailableQuantity(), request.getQuantity());
 
         return ResolvedCartProduct.builder()
-                .productType(ProductType.PHONE)
+                .productType(PHONE)
                 .productId(phone.getId())
                 .productName(phone.getName())
                 .productImage(phone.getImages() == null || phone.getImages().isEmpty()
                         ? null : phone.getImages().getFirst())
                 .optionType(option.getType())
                 .optionColor(option.getColor())
-                .optionKey(buildOptionKey(ProductType.PHONE, option.getType(), option.getColor()))
+                .optionKey(buildOptionKey(PHONE, option.getType(), option.getColor()))
                 .unitPrice(option.getPrice())
                 .build();
     }
@@ -91,14 +94,14 @@ public class CartProductResolver {
         }
 
         return ResolvedCartProduct.builder()
-                .productType(ProductType.ACCESSORY)
+                .productType(ACCESSORY)
                 .productId(accessory.getId())
                 .productName(accessory.getName())
                 .productImage(accessory.getImages() == null || accessory.getImages().isEmpty()
                         ? null : accessory.getImages().getFirst())
                 .optionType(option.getType())
                 .optionColor(null)
-                .optionKey(buildOptionKey(ProductType.ACCESSORY, option.getType(), null))
+                .optionKey(buildOptionKey(ACCESSORY, option.getType(), null))
                 .unitPrice(price)
                 .build();
     }
@@ -123,7 +126,7 @@ public class CartProductResolver {
     public void validateStock(ProductType productType, String productId, Integer quantity) {
         Integer availableQuantity;
 
-        if (productType == ProductType.PHONE) {
+        if (productType == PHONE) {
             var inventory = inventoryPhoneRepository.findByProductId(productId)
                     .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOT_FOUND));
 
