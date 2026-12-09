@@ -1,6 +1,6 @@
 package com.huumod.search.repository;
 
-import com.huumod.ecommerce.search.document.phone.PhoneDocument;
+import com.huumod.search.document.phone.PhoneDocument;
 import org.springframework.data.elasticsearch.repository.ElasticsearchRepository;
 import org.springframework.stereotype.Repository;
 

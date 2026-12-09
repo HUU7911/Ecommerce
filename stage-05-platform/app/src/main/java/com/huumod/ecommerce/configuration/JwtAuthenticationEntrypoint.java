@@ -1,8 +1,8 @@
 package com.huumod.ecommerce.configuration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.huumod.ecommerce.contract.ApiResponse;
-import com.huumod.ecommerce.contract.exception.ErrorCode;
+import com.huumod.contract.ApiResponse;
+import com.huumod.contract.exception.ErrorCode;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

@@ -1,6 +1,6 @@
 package com.huumod.product.dto.request;
 
-import com.huumod.ecommerce.product.entity.PhoneOption;
+import com.huumod.product.entity.PhoneOption;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 

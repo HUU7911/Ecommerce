@@ -1,6 +1,8 @@
 package com.huumod.ecommerce.exception;
 
 import com.huumod.contract.ApiResponse;
+import com.huumod.contract.exception.AppException;
+import com.huumod.contract.exception.ErrorCode;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
@@ -33,7 +35,7 @@ public class GlobalExceptionHandler {
         log.warn("Application error: code={}, message={}", errorCode.getCode(), errorCode.getMessage());
 
         return buildResponse(
-                errorCode.getHttpStatusCode(),
+                HttpStatusCode.valueOf(errorCode.getHttpStatus()),
                 errorCode.getCode(),
                 errorCode.getMessage());
     }
@@ -43,7 +45,7 @@ public class GlobalExceptionHandler {
         ErrorCode errorCode = ErrorCode.UNAUTHENTICATED;
 
         return buildResponse(
-                errorCode.getHttpStatusCode(),
+                HttpStatusCode.valueOf(errorCode.getHttpStatus()),
                 errorCode.getCode(),
                 errorCode.getMessage());
     }
@@ -53,7 +55,7 @@ public class GlobalExceptionHandler {
         ErrorCode errorCode = ErrorCode.UNAUTHORIZED;
 
         return buildResponse(
-                errorCode.getHttpStatusCode(),
+                HttpStatusCode.valueOf(errorCode.getHttpStatus()),
                 errorCode.getCode(),
                 errorCode.getMessage());
     }

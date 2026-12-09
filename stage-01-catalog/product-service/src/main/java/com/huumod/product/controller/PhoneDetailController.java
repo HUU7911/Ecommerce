@@ -1,10 +1,10 @@
 package com.huumod.product.controller;
 
-import com.huumod.ecommerce.contract.ApiResponse;
-import com.huumod.ecommerce.product.dto.request.PhoneDetailRequest;
-import com.huumod.ecommerce.product.dto.request.PhoneDetailUpdateRequest;
-import com.huumod.ecommerce.product.dto.response.PhoneDetailResponse;
-import com.huumod.ecommerce.product.service.PhoneDetailService;
+import com.huumod.contract.ApiResponse;
+import com.huumod.product.dto.request.PhoneDetailRequest;
+import com.huumod.product.dto.request.PhoneDetailUpdateRequest;
+import com.huumod.product.dto.response.PhoneDetailResponse;
+import com.huumod.product.service.PhoneDetailService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

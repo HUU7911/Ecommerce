@@ -1,9 +1,5 @@
 package com.huumod.search.document.phone;
 
-import com.huumod.ecommerce.product.entity.PhoneDetail;
-import com.huumod.ecommerce.search.document.phone.CategoryDocument;
-import com.huumod.ecommerce.search.document.phone.PhoneDocumentDetail;
-import com.huumod.ecommerce.search.document.phone.PhoneDocumentOption;
 import jakarta.persistence.Id;
 import lombok.*;
 import lombok.experimental.FieldDefaults;

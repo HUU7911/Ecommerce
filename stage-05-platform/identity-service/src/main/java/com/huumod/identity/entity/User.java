@@ -1,6 +1,6 @@
 package com.huumod.identity.entity;
 
-import com.huumod.ecommerce.identity.convert.EncryptConvertor;
+import com.huumod.identity.convert.EncryptConvertor;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import lombok.*;

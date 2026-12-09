@@ -1,9 +1,6 @@
 package com.huumod.ecommerce.configuration;
 
-import com.huumod.ecommerce.contract.configuration.CustomJwtDecode;
-import com.huumod.ecommerce.contract.configuration.JwtAuthenticationEntrypoint;
-import com.huumod.ecommerce.contract.configuration.RateLimiterFilter;
-import com.huumod.ecommerce.contract.constant.RoleDefine;
+import com.huumod.contract.constant.RoleDefine;
 import lombok.experimental.NonFinal;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;

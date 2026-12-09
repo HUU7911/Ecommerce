@@ -5,7 +5,6 @@
 
     <modelVersion>4.0.0</modelVersion>
 
-    <!-- Project Information -->
     <groupId>com.huumod</groupId>
     <artifactId>Ecommerce</artifactId>
     <version>1.0.0-SNAPSHOT</version>
@@ -14,43 +13,41 @@
     <name>Ecommerce</name>
     <description>Modular Monolith E-commerce System</description>
 
-    <!-- Modules -->
+    <!-- All modules -->
     <modules>
+        <!-- Shared -->
+        <module>stage-05-platform/contract</module>
+
+        <!-- Stage 01 - Catalog -->
         <module>stage-01-catalog/inventory-service</module>
         <module>stage-01-catalog/product-service</module>
         <module>stage-01-catalog/search-service</module>
 
+        <!-- Stage 04 - Ecommerce -->
         <module>stage-04-ecommerce/cart-service</module>
         <module>stage-04-ecommerce/order-service</module>
         <module>stage-04-ecommerce/payment-service</module>
 
-        <module>stage-05-platform/app</module>
-        <module>stage-05-platform/contract</module>
+        <!-- Stage 05 - Platform -->
         <module>stage-05-platform/identity-service</module>
         <module>stage-05-platform/file-service</module>
         <module>stage-05-platform/profile-service</module>
         <module>stage-05-platform/notification-service</module>
         <module>stage-05-platform/post-service</module>
+        <module>stage-05-platform/app</module>
     </modules>
 
-    <!-- Properties -->
     <properties>
-
-        <!-- Java -->
         <java.version>25</java.version>
         <maven.compiler.release>${java.version}</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <!-- Spring Boot -->
         <spring-boot.version>4.1.3</spring-boot.version>
-
-        <!-- Spring Cloud -->
         <spring-cloud.version>2025.1.4</spring-cloud.version>
 
-        <!-- Other Dependencies -->
         <archunit.version>1.4.2</archunit.version>
         <surefire.version>3.5.4</surefire.version>
-
+        <mapstruct.version>1.6.3</mapstruct.version>
     </properties>
 
     <!-- Dependency Management -->
@@ -75,8 +72,7 @@
                 <scope>import</scope>
             </dependency>
 
-            <!-- Internal Modules -->
-
+            <!-- Internal modules -->
             <dependency>
                 <groupId>com.huumod</groupId>
                 <artifactId>contract</artifactId>
@@ -84,20 +80,68 @@
             </dependency>
 
             <dependency>
-                <groupId>com.ecommerce</groupId>
-                <artifactId>tv1-catalog</artifactId>
+                <groupId>com.huumod</groupId>
+                <artifactId>inventory-service</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>com.ecommerce</groupId>
+                <groupId>com.huumod</groupId>
+                <artifactId>product-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.huumod</groupId>
+                <artifactId>search-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.huumod</groupId>
+                <artifactId>cart-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.huumod</groupId>
+                <artifactId>order-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.huumod</groupId>
+                <artifactId>payment-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.huumod</groupId>
                 <artifactId>identity-service</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>com.ecommerce</groupId>
-                <artifactId>tv4-commerce</artifactId>
+                <groupId>com.huumod</groupId>
+                <artifactId>file-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.huumod</groupId>
+                <artifactId>profile-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.huumod</groupId>
+                <artifactId>notification-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.huumod</groupId>
+                <artifactId>post-service</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
@@ -111,12 +155,10 @@
         </dependencies>
     </dependencyManagement>
 
-    <!-- Build Configuration -->
     <build>
         <pluginManagement>
             <plugins>
 
-                <!-- Maven Compiler -->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
@@ -127,14 +169,12 @@
                     </configuration>
                 </plugin>
 
-                <!-- Maven Surefire -->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>${surefire.version}</version>
                 </plugin>
 
-                <!-- Spring Boot Maven Plugin -->
                 <plugin>
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-maven-plugin</artifactId>

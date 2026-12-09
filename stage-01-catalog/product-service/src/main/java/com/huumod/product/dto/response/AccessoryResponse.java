@@ -1,7 +1,7 @@
 package com.huumod.product.dto.response;
 
-import com.huumod.ecommerce.product.entity.AccessoryOption;
-import com.huumod.ecommerce.product.entity.Category;
+import com.huumod.product.entity.AccessoryOption;
+import com.huumod.product.entity.Category;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;

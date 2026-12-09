@@ -4,8 +4,6 @@ import com.huumod.contract.PageResponse;
 import com.huumod.contract.exception.AppException;
 import com.huumod.contract.exception.ErrorCode;
 import com.huumod.file.service.FileService;
-import com.huumod.inventory.dto.request.InventoryAccessoryRequest;
-import com.huumod.inventory.service.InventoryAccessoryService;
 import com.huumod.product.dto.request.AccessoryRequest;
 import com.huumod.product.dto.request.AccessoryUpdateRequest;
 import com.huumod.product.dto.response.AccessoryResponse;

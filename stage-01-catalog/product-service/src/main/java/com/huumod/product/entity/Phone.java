@@ -1,8 +1,5 @@
 package com.huumod.product.entity;
 
-import com.huumod.ecommerce.product.entity.Category;
-import com.huumod.ecommerce.product.entity.PhoneDetail;
-import com.huumod.ecommerce.product.entity.PhoneOption;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;

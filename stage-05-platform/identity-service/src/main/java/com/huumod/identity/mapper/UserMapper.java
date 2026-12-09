@@ -1,9 +1,9 @@
 package com.huumod.identity.mapper;
 
-import com.huumod.ecommerce.identity.dto.request.UserCreationRequest;
-import com.huumod.ecommerce.identity.dto.request.UserUpdateRequest;
-import com.huumod.ecommerce.identity.dto.response.UserResponse;
-import com.huumod.ecommerce.identity.entity.User;
+import com.huumod.identity.dto.request.UserCreationRequest;
+import com.huumod.identity.dto.request.UserUpdateRequest;
+import com.huumod.identity.dto.response.UserResponse;
+import com.huumod.identity.entity.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;

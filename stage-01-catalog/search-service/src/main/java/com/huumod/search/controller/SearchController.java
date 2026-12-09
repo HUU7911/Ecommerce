@@ -1,9 +1,9 @@
 package com.huumod.search.controller;
 
-import com.huumod.ecommerce.contract.ApiResponse;
-import com.huumod.ecommerce.contract.PageResponse;
-import com.huumod.ecommerce.search.document.phone.PhoneDocument;
-import com.huumod.ecommerce.search.service.SearchService;
+import com.huumod.contract.ApiResponse;
+import com.huumod.contract.PageResponse;
+import com.huumod.search.document.phone.PhoneDocument;
+import com.huumod.search.service.SearchService;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import lombok.AccessLevel;

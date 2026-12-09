@@ -1,7 +1,7 @@
 package com.huumod.ecommerce.configuration;
 
-import com.huumod.ecommerce.authentication.dto.request.IntrospectRequest;
-import com.huumod.ecommerce.authentication.service.AuthenticationService;
+import com.huumod.ecommerce.dto.request.IntrospectRequest;
+import com.huumod.ecommerce.service.AuthenticationService;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.NonFinal;
 import org.jspecify.annotations.NullMarked;

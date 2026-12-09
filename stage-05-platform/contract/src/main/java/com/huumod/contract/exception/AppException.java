@@ -1,4 +1,4 @@
-package com.huumod.ecommerce.exception;
+package com.huumod.contract.exception;
 
 import lombok.Getter;
 

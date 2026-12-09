@@ -1,6 +1,6 @@
 package com.huumod.product.dto.request;
 
-import com.huumod.ecommerce.product.entity.AccessoryOption;
+import com.huumod.product.entity.AccessoryOption;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 

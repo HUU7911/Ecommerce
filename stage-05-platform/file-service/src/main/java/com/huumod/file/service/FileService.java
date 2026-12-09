@@ -1,6 +1,6 @@
 package com.huumod.file.service;
 
-import com.huumod.ecommerce.contract.exception.AppException;
+import com.huumod.contract.exception.AppException;
 import com.huumod.contract.exception.ErrorCode;
 import com.huumod.file.dto.response.FileData;
 import com.huumod.file.dto.response.FileResponse;

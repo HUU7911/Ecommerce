@@ -16,100 +16,73 @@
     <name>ONETECHPHONE Application</name>
     <description>Runnable assembly of all business modules</description>
 
-    <properties>
-        <revision>1.0.0-SNAPSHOT</revision>
-        <mapstruct.version>1.6.3</mapstruct.version>
-    </properties>
-
     <dependencies>
 
-        <!-- ======================================= -->
-        <!-- SHARED CONTRACT                         -->
-        <!-- ======================================= -->
+        <!-- Shared contract -->
         <dependency>
             <groupId>com.huumod</groupId>
             <artifactId>contract</artifactId>
-            <version>${revision}</version>
         </dependency>
 
-        <!-- ======================================= -->
-        <!-- STAGE 01 - CATALOG                      -->
-        <!-- ======================================= -->
+        <!-- Stage 01 - Catalog -->
         <dependency>
             <groupId>com.huumod</groupId>
             <artifactId>inventory-service</artifactId>
-            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.huumod</groupId>
             <artifactId>product-service</artifactId>
-            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.huumod</groupId>
             <artifactId>search-service</artifactId>
-            <version>${revision}</version>
         </dependency>
 
-        <!-- ======================================= -->
-        <!-- STAGE 04 - ECOMMERCE                    -->
-        <!-- ======================================= -->
+        <!-- Stage 04 - Ecommerce -->
         <dependency>
             <groupId>com.huumod</groupId>
             <artifactId>cart-service</artifactId>
-            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.huumod</groupId>
             <artifactId>order-service</artifactId>
-            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.huumod</groupId>
             <artifactId>payment-service</artifactId>
-            <version>${revision}</version>
         </dependency>
 
-        <!-- ======================================= -->
-        <!-- STAGE 05 - PLATFORM                     -->
-        <!-- ======================================= -->
+        <!-- Stage 05 - Platform -->
         <dependency>
             <groupId>com.huumod</groupId>
             <artifactId>identity-service</artifactId>
-            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.huumod</groupId>
             <artifactId>file-service</artifactId>
-            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.huumod</groupId>
             <artifactId>profile-service</artifactId>
-            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.huumod</groupId>
             <artifactId>notification-service</artifactId>
-            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.huumod</groupId>
             <artifactId>post-service</artifactId>
-            <version>${revision}</version>
         </dependency>
 
-        <!-- ======================================= -->
-        <!-- SPRING BOOT PLATFORM                    -->
-        <!-- ======================================= -->
+        <!-- Spring MVC -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
@@ -125,36 +98,32 @@
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
 
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-jpa</artifactId>
-        </dependency>
-
-        <!-- OAuth2 Resource Server -->
+        <!-- Security -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
         </dependency>
 
-        <!-- Lombok -->
+        <!-- Persistence -->
         <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <optional>true</optional>
-        </dependency>
-
-        <!-- MapStruct -->
-        <dependency>
-            <groupId>org.mapstruct</groupId>
-            <artifactId>mapstruct</artifactId>
-            <version>${mapstruct.version}</version>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
 
         <dependency>
-            <groupId>org.mapstruct</groupId>
-            <artifactId>mapstruct-processor</artifactId>
-            <version>${mapstruct.version}</version>
-            <scope>provided</scope>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-mongodb</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
+        <!-- Elasticsearch -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-elasticsearch</artifactId>
         </dependency>
 
         <!-- PostgreSQL -->
@@ -175,6 +144,32 @@
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
+        <!-- MinIO -->
+        <dependency>
+            <groupId>io.minio</groupId>
+            <artifactId>minio</artifactId>
+            <version>8.5.17</version>
+        </dependency>
+
+        <!-- Rate Limiter -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.bucket4j</groupId>
+            <artifactId>bucket4j-core</artifactId>
+            <version>8.10.1</version>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
         <!-- Dotenv -->
         <dependency>
             <groupId>io.github.cdimascio</groupId>
@@ -182,9 +177,7 @@
             <version>3.0.0</version>
         </dependency>
 
-        <!-- ======================================= -->
-        <!-- TESTING                                 -->
-        <!-- ======================================= -->
+        <!-- Tests -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
@@ -229,50 +222,24 @@
 
     </dependencies>
 
-    <dependencyManagement>
-        <dependencies>
-            <dependency>
-                <groupId>com.huumod</groupId>
-                <artifactId>contract</artifactId>
-                <version>${revision}</version>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
-
     <build>
         <finalName>onetechphone</finalName>
 
         <plugins>
 
-            <!-- Lombok + MapStruct Annotation Processing -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
                     <annotationProcessorPaths>
-
                         <path>
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
                         </path>
-
-                        <path>
-                            <groupId>org.mapstruct</groupId>
-                            <artifactId>mapstruct-processor</artifactId>
-                            <version>${mapstruct.version}</version>
-                        </path>
-
-                        <path>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok-mapstruct-binding</artifactId>
-                            <version>0.2.0</version>
-                        </path>
-
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
 
-            <!-- Spring Boot -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

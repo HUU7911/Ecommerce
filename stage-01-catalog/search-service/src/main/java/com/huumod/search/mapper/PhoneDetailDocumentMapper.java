@@ -1,7 +1,7 @@
 package com.huumod.search.mapper;
 
-import com.huumod.ecommerce.contract.event.PhoneEventDetail;
-import com.huumod.ecommerce.search.document.phone.PhoneDocumentDetail;
+import com.huumod.contract.event.PhoneEventDetail;
+import com.huumod.search.document.phone.PhoneDocumentDetail;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

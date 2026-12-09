@@ -1,6 +1,5 @@
 package com.huumod.product.entity;
 
-import com.huumod.ecommerce.product.entity.AccessoryOption;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;

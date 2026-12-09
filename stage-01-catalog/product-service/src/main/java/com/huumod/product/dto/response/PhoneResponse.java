@@ -1,8 +1,8 @@
 package com.huumod.product.dto.response;
 
-import com.huumod.ecommerce.product.entity.Category;
-import com.huumod.ecommerce.product.entity.PhoneDetail;
-import com.huumod.ecommerce.product.entity.PhoneOption;
+import com.huumod.product.entity.Category;
+import com.huumod.product.entity.PhoneDetail;
+import com.huumod.product.entity.PhoneOption;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 

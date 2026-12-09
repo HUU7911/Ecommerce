@@ -1,11 +1,11 @@
 package com.huumod.search.kafka;
 
-import com.huumod.ecommerce.contract.event.CategoryEvent;
-import com.huumod.ecommerce.contract.event.PhoneEvent;
-import com.huumod.ecommerce.search.document.phone.CategoryDocument;
-import com.huumod.ecommerce.search.document.phone.PhoneDocument;
-import com.huumod.ecommerce.search.mapper.PhoneDetailDocumentMapper;
-import com.huumod.ecommerce.search.repository.PhoneSearchRepository;
+import com.huumod.contract.event.CategoryEvent;
+import com.huumod.contract.event.PhoneEvent;
+import com.huumod.search.document.phone.CategoryDocument;
+import com.huumod.search.document.phone.PhoneDocument;
+import com.huumod.search.mapper.PhoneDetailDocumentMapper;
+import com.huumod.search.repository.PhoneSearchRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
