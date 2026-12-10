@@ -18,23 +18,32 @@ public interface InventoryAccessoryRepository extends JpaRepository<InventoryAcc
 
     Optional<InventoryAccessory> findByProductId(String productId);
 
+    // Khóa bản ghi khi cập nhật tồn kho
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT i FROM InventoryAccessory i WHERE i.productId = :productId")
+    @Query("""
+        SELECT i
+        FROM InventoryAccessory i
+        WHERE i.productId = :productId
+    """)
     Optional<InventoryAccessory> findByProductIdForUpdate(@Param("productId") String productId);
 
+    // Tìm kiếm theo trạng thái
     Page<InventoryAccessory> findAllByStatus(InventoryStatus status, Pageable pageable);
 
+    // Danh sách sản phẩm tồn kho thấp
     @Query("""
-        SELECT i FROM InventoryAccessory i
-        WHERE i.status = com.huumod.ecommerce.inventory.enums.InventoryStatus.ACTIVE
-        AND i.quantity - i.reservedQuantity <= i.lowStockThreshold
+        SELECT i
+        FROM InventoryAccessory i
+        WHERE i.status = :status
+        AND (i.quantity - i.reservedQuantity) <= i.lowStockThreshold
     """)
-    Page<InventoryAccessory> findLowStock(Pageable pageable);
-
+    Page<InventoryAccessory> findLowStock(@Param("status") InventoryStatus status, Pageable pageable);
+    // Danh sách sản phẩm hết hàng
     @Query("""
-        SELECT i FROM InventoryAccessory i
-        WHERE i.status = com.huumod.ecommerce.inventory.enums.InventoryStatus.ACTIVE
+        SELECT i
+        FROM InventoryAccessory i
+        WHERE i.status = :status
         AND i.quantity = i.reservedQuantity
     """)
-    Page<InventoryAccessory> findOutOfStock(Pageable pageable);
+    Page<InventoryAccessory> findOutOfStock(@Param("status") InventoryStatus status, Pageable pageable);
 }

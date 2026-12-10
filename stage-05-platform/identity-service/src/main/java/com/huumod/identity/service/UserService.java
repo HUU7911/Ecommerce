@@ -43,7 +43,7 @@ public class UserService {
     UserRepository userRepository;
     RoleRepository roleRepository;
     PasswordEncoder passwordEncoder;
-    KafkaTemplate<String, NotificationEvent> kafkaTemplate;
+    KafkaTemplate<String, NotificationEvent> notificationKafkaTemplate;
 
     @Transactional
     public UserResponse createUser(UserCreationRequest request) {
@@ -79,7 +79,7 @@ public class UserService {
                 .build();
 
         try {
-            kafkaTemplate.send("user-created", event);
+            notificationKafkaTemplate.send("user-created", event);
         } catch (Exception e) {
             throw new AppException(ErrorCode.EMAIL_NOT_SEND);
         }
@@ -122,7 +122,7 @@ public class UserService {
                 .build();
 
         try {
-            kafkaTemplate.send("user-created", event);
+            notificationKafkaTemplate.send("user-created", event);
         } catch (Exception e) {
             throw new AppException(ErrorCode.EMAIL_NOT_SEND);
         }

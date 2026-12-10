@@ -5,7 +5,7 @@ spring:
   # PostgreSQL
   datasource:
     url: ${URL}
-    username: ${USERNAME:postgres}
+    username: postgres
     password: ${PASSWORD}
     driver-class-name: org.postgresql.Driver
 
@@ -20,14 +20,13 @@ spring:
     open-in-view: false
 
   # MongoDB
-  mongodb:
-    uri: ${MONGO_URL}
-
-    # Redis
   data:
+    mongodb:
+      uri: ${MONGO_URL}
+    # Redis
     redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
 
   cache:
     type: redis
@@ -37,13 +36,13 @@ spring:
 
   # Elasticsearch
   elasticsearch:
-    uris: ${ELASTIC_SEARCH:http://localhost:9200}
-    username: ${ELASTIC_USERNAME:elastic}
-    password: ${ELASTIC_PASSWORD:}
+    uris: ${ELASTIC_SEARCH}
+    username: elastic
+    password: ${ELASTIC_PASSWORD}
 
   # Kafka
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
 
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
@@ -94,7 +93,6 @@ brevo:
 app:
   file:
     download-prefix: "http://localhost:8888/api/v1/file/media/download/"
-
   order:
     shipping-fee: 30000
 

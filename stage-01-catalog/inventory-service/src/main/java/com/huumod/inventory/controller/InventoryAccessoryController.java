@@ -5,6 +5,7 @@ import com.huumod.contract.PageResponse;
 import com.huumod.contract.constant.InventoryStatus;
 import com.huumod.inventory.dto.request.*;
 import com.huumod.inventory.dto.response.InventoryAccessoryResponse;
+import com.huumod.inventory.entity.InventoryAccessory;
 import com.huumod.inventory.service.InventoryAccessoryService;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
@@ -100,11 +101,25 @@ public class InventoryAccessoryController {
     @GetMapping("/low-stock")
     public ApiResponse<PageResponse<InventoryAccessoryResponse>> getLowStock(
             @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size,
+            @RequestBody InventoryStatus status
+
+    ) {
 
         return ApiResponse.<PageResponse<InventoryAccessoryResponse>>builder()
                 .message("Get low stock accessory inventories successfully")
-                .results(service.getLowStock(page, size))
+                .results(service.getLowStock(page, size, status))
+                .build();
+    }
+
+    @GetMapping("/out-stock")
+    public ApiResponse<PageResponse<InventoryAccessoryResponse>> getOutStock(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestBody InventoryStatus status
+    ) {
+        return ApiResponse.<PageResponse<InventoryAccessoryResponse>>builder()
+                .results(service.getOutOfStock(page, size, status))
                 .build();
     }
 }

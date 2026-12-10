@@ -1,6 +1,6 @@
 package com.huumod.cart.dto.request;
 
-import com.huumod.ecommerce.contract.constant.ProductType;
+import com.huumod.contract.constant.ProductType;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

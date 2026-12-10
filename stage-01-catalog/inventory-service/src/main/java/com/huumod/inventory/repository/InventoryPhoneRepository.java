@@ -20,21 +20,34 @@ public interface InventoryPhoneRepository extends JpaRepository<InventoryPhone, 
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT i FROM InventoryPhone i WHERE i.productId = :productId")
-    Optional<InventoryPhone> findByProductIdForUpdate(@Param("productId") String productId);
+    Optional<InventoryPhone> findByProductIdForUpdate(
+            @Param("productId") String productId
+    );
 
-    Page<InventoryPhone> findAllByStatus(InventoryStatus status, Pageable pageable);
+    Page<InventoryPhone> findAllByStatus(
+            InventoryStatus status,
+            Pageable pageable
+    );
 
     @Query("""
-        SELECT i FROM InventoryPhone i
-        WHERE i.status = com.huumod.ecommerce.inventory.enums.InventoryStatus.ACTIVE
-        AND i.quantity - i.reservedQuantity <= i.lowStockThreshold
+        SELECT i
+        FROM InventoryPhone i
+        WHERE i.status = :status
+        AND (i.quantity - i.reservedQuantity) <= i.lowStockThreshold
     """)
-    Page<InventoryPhone> findLowStock(Pageable pageable);
+    Page<InventoryPhone> findLowStock(
+            @Param("status") InventoryStatus status,
+            Pageable pageable
+    );
 
     @Query("""
-        SELECT i FROM InventoryPhone i
-        WHERE i.status = com.huumod.ecommerce.inventory.enums.InventoryStatus.ACTIVE
+        SELECT i
+        FROM InventoryPhone i
+        WHERE i.status = :status
         AND i.quantity = i.reservedQuantity
     """)
-    Page<InventoryPhone> findOutOfStock(Pageable pageable);
+    Page<InventoryPhone> findOutOfStock(
+            @Param("status") InventoryStatus status,
+            Pageable pageable
+    );
 }

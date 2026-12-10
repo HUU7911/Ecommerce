@@ -1,6 +1,5 @@
 package com.huumod.cart.dto.response;
 
-import com.huumod.ecommerce.cart.dto.response.CartItemResponse;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 

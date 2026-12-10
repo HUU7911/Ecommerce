@@ -1,6 +1,6 @@
 package com.huumod.cart.dto.response;
 
-import com.huumod.ecommerce.contract.constant.ProductType;
+import com.huumod.contract.constant.ProductType;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 

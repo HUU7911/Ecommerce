@@ -31,7 +31,7 @@ public class ProfileService {
 
     @Transactional
     public ProfileResponse createProfile(ProfileCreationRequest request) {
-        if (profileRepository.existsByUserid(request.getUserId()))
+        if (profileRepository.existsByUserId(request.getUserId()))
             throw new AppException(ErrorCode.USER_EXISTS);
 
         Profile profile = profileMapper.toProfile(request);
@@ -61,25 +61,26 @@ public class ProfileService {
     }
 
     public ProfileResponse updateProfile(String userId, ProfileUpdateRequest request) {
-        if (profileRepository.existsByUserid(userId))
-            throw new AppException(ErrorCode.USER_EXISTS);
-        var profile = profileRepository.findByUserId(userId);
+
+        var profile = profileRepository.findByUserId(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
 
         profileMapper.updateProfile(profile, request);
-        profile.setModifiedAt(LocalDate.now());
+
         profile = profileRepository.save(profile);
 
         return profileMapper.toProfileResponse(profile);
     }
 
     public ProfileResponse getProfileByUserid(String userId) {
-        var profile = profileRepository.findByUserId(userId);
+        var profile = profileRepository.findByUserId(userId).orElseThrow(
+                () -> new AppException(ErrorCode.USER_NOT_FOUND));
 
         return profileMapper.toProfileResponse(profile);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     public void deleteProfile(String userId) {
-        profileRepository.deleteByUserid(userId);
+        profileRepository.deleteByUserId(userId);
     }
 }

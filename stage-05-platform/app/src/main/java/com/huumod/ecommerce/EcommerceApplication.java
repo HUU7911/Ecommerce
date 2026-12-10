@@ -14,24 +14,30 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
         "com.huumod.identity.entity",
         "com.huumod.profile.entity",
         "com.huumod.product.entity",
-        "com.huumod.cart.entity"
+        "com.huumod.cart.entity",
+        "com.huumod.inventory.entity"
 })
 @EnableJpaRepositories(basePackages = {
         "com.huumod.identity.repository",
         "com.huumod.profile.repository",
         "com.huumod.product.repository",
-        "com.huumod.cart.repository"
+        "com.huumod.cart.repository",
+        "com.huumod.inventory.repository"
 })
-@EnableMongoRepositories(basePackages = {"com.huumod.file.repository"})
-@EnableElasticsearchRepositories(basePackages = {"com.huumod.search.repository"})
-@EnableFeignClients(basePackages = {"com.huumod.notification.repository"})
+@EnableMongoRepositories(basePackages = "com.huumod.file.repository")
+@EnableElasticsearchRepositories(basePackages = "com.huumod.search.repository")
+@EnableFeignClients(basePackages = "com.huumod.notification")
 public class EcommerceApplication {
-    public static void main(String[] args) {
-        Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
 
-        dotenv.entries().forEach(
-                entry -> System.setProperty(entry.getKey(), entry.getValue())
+    public static void main(String[] args) {
+        Dotenv dotenv = Dotenv.configure()
+                .ignoreIfMissing()
+                .load();
+
+        dotenv.entries().forEach(entry ->
+                System.setProperty(entry.getKey(), entry.getValue())
         );
+
         SpringApplication.run(EcommerceApplication.class, args);
     }
 }
