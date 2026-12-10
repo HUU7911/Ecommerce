@@ -1,0 +1,21 @@
+package com.huumod.inventory.dto.request;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class InventoryPhoneRequest {
+
+    @NotBlank
+    String productId;
+
+    @Min(0)
+    Integer lowStockThreshold = 5;
+}

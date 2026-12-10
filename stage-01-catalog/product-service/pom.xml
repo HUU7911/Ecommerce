@@ -107,6 +107,10 @@
             <groupId>com.huumod</groupId>
             <artifactId>file-service</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.huumod</groupId>
+            <artifactId>inventory-service</artifactId>
+        </dependency>
 
     </dependencies>
 
