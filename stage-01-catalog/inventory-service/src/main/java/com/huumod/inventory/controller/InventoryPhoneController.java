@@ -23,8 +23,7 @@ public class InventoryPhoneController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<InventoryPhoneResponse> create(
-            @Valid @RequestBody InventoryPhoneRequest request) {
+    public ApiResponse<InventoryPhoneResponse> create(@Valid @RequestBody InventoryPhoneRequest request) {
 
         return ApiResponse.<InventoryPhoneResponse>builder()
                 .message("Phone inventory created successfully")

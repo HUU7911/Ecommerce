@@ -15,14 +15,16 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
         "com.huumod.profile.entity",
         "com.huumod.product.entity",
         "com.huumod.cart.entity",
-        "com.huumod.inventory.entity"
+        "com.huumod.inventory.entity",
+        "com.huumod.order.entity"
 })
 @EnableJpaRepositories(basePackages = {
         "com.huumod.identity.repository",
         "com.huumod.profile.repository",
         "com.huumod.product.repository",
         "com.huumod.cart.repository",
-        "com.huumod.inventory.repository"
+        "com.huumod.inventory.repository",
+        "com.huumod.order.repository"
 })
 @EnableMongoRepositories(basePackages = "com.huumod.file.repository")
 @EnableElasticsearchRepositories(basePackages = "com.huumod.search.repository")
