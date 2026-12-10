@@ -3,7 +3,6 @@ package com.huumod.ecommerce.configuration;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.huumod.contract.ApiResponse;
 import com.huumod.contract.exception.ErrorCode;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Configuration;
@@ -17,11 +16,11 @@ import java.io.IOException;
 public class JwtAuthenticationEntrypoint implements AuthenticationEntryPoint {
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException)
-            throws IOException, ServletException {
+            throws IOException {
         ErrorCode errorCode = ErrorCode.UNAUTHENTICATED;
 
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.setStatus(errorCode.getHttpStatusCode().value());
+        response.setStatus(errorCode.getHttpStatus());
 
         ApiResponse<?> apiResponse = ApiResponse.builder()
                 .code(errorCode.getCode())

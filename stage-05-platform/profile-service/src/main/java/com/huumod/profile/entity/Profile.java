@@ -35,4 +35,8 @@ public class Profile {
     String avatar;
 
     LocalDate birthDate;
+
+    LocalDate createdAt;
+
+    LocalDate modifiedAt;
 }

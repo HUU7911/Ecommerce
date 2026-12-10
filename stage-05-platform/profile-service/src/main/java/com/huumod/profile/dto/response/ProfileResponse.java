@@ -28,4 +28,8 @@ public class ProfileResponse {
     String avatar;
 
     LocalDate birthDate;
+
+    LocalDate createdAt;
+
+    LocalDate modifiedAt;
 }

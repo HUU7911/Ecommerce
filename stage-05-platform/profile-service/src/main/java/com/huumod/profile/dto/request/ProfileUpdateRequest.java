@@ -24,4 +24,6 @@ public class ProfileUpdateRequest {
     String avatar;
 
     LocalDate birthDate;
+
+    LocalDate modifiedAt;
 }

@@ -31,4 +31,6 @@ public class ProfileCreationRequest {
     String avatar;
 
     LocalDate birthDate;
+
+    LocalDate createdAt;
 }

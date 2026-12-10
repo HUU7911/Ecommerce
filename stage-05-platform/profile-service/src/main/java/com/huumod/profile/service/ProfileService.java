@@ -16,7 +16,10 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
 
 @Service
 @RequiredArgsConstructor
@@ -33,6 +36,8 @@ public class ProfileService {
 
         Profile profile = profileMapper.toProfile(request);
 
+        profile.setCreatedAt(LocalDate.now());
+        profile.setModifiedAt(LocalDate.now());
         profile = profileRepository.save(profile);
 
         return profileMapper.toProfileResponse(profile);
@@ -56,10 +61,12 @@ public class ProfileService {
     }
 
     public ProfileResponse updateProfile(String userId, ProfileUpdateRequest request) {
+        if (profileRepository.existsByUserid(userId))
+            throw new AppException(ErrorCode.USER_EXISTS);
         var profile = profileRepository.findByUserId(userId);
 
         profileMapper.updateProfile(profile, request);
-
+        profile.setModifiedAt(LocalDate.now());
         profile = profileRepository.save(profile);
 
         return profileMapper.toProfileResponse(profile);
@@ -71,6 +78,7 @@ public class ProfileService {
         return profileMapper.toProfileResponse(profile);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteProfile(String userId) {
         profileRepository.deleteByUserid(userId);
     }
