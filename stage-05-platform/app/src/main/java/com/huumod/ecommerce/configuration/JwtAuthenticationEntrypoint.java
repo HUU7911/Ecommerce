@@ -20,7 +20,7 @@ public class JwtAuthenticationEntrypoint implements AuthenticationEntryPoint {
         ErrorCode errorCode = ErrorCode.UNAUTHENTICATED;
 
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.setStatus(errorCode.getHttpStatus());
+        response.setStatus(errorCode.getHttpStatus().value());
 
         ApiResponse<?> apiResponse = ApiResponse.builder()
                 .code(errorCode.getCode())
