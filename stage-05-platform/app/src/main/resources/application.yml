@@ -1,6 +1,10 @@
 spring:
   application:
     name: onetechphone
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
 
   # PostgreSQL
   datasource:
@@ -110,6 +114,20 @@ outbound:
   client-secret: ${CLIENT_SECRET}
   redirect-url: ${REDIRECT_URL}
   google-url: https://oauth2.googleapis.com
+
+# Paid
+payment:
+  vietqr:
+    enabled: ${VIETQR_ENABLED:false}
+    base-url: ${VIETQR_BASE_URL:https://dev.vietqr.org}
+    client-id: ${VIETQR_CLIENT_ID:}
+    client-secret: ${VIETQR_CLIENT_SECRET:}
+    bank-code: ${VIETQR_BANK_CODE:}
+    bank-account: ${VIETQR_BANK_ACCOUNT:}
+    account-name: ${VIETQR_ACCOUNT_NAME:}
+    terminal-code: ${VIETQR_TERMINAL_CODE:}
+    webhook-secret: ${VIETQR_WEBHOOK_SECRET:}
+    payment-expiration-minutes: 15
 
 logging:
   level:

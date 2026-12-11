@@ -28,7 +28,10 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
 })
 @EnableMongoRepositories(basePackages = "com.huumod.file.repository")
 @EnableElasticsearchRepositories(basePackages = "com.huumod.search.repository")
-@EnableFeignClients(basePackages = "com.huumod.notification")
+@EnableFeignClients(basePackages = {
+        "com.huumod.notification",
+        "com.huumod.ecommerce"
+})
 public class EcommerceApplication {
 
     public static void main(String[] args) {
