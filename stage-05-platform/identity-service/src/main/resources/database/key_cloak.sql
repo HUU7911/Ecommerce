@@ -1,0 +1,5 @@
+CREATE USER keycloak WITH PASSWORD 'Keycloak_DB_2026';
+
+CREATE DATABASE keycloak OWNER keycloak;
+
+GRANT ALL PRIVILEGES ON DATABASE keycloak TO keycloak;
