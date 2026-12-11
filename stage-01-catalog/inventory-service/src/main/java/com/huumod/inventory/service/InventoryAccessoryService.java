@@ -9,7 +9,6 @@ import com.huumod.inventory.dto.response.InventoryAccessoryResponse;
 import com.huumod.inventory.entity.InventoryAccessory;
 import com.huumod.inventory.mapper.InventoryAccessoryMapper;
 import com.huumod.inventory.repository.InventoryAccessoryRepository;
-import com.huumod.product.repository.AccessoryRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -28,13 +27,9 @@ public class InventoryAccessoryService {
 
     InventoryAccessoryRepository repository;
     InventoryAccessoryMapper mapper;
-    AccessoryRepository accessoryRepository;
 
     @Transactional
     public InventoryAccessoryResponse create(InventoryAccessoryRequest request) {
-
-        if (!accessoryRepository.existsById(request.getProductId()))
-            throw new AppException(ErrorCode.ACCESSORY_NOT_FOUND);
 
         if (repository.existsByProductId(request.getProductId()))
             throw new AppException(ErrorCode.INVENTORY_EXSITED);

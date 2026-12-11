@@ -22,7 +22,7 @@ public interface OrderMapper {
 
     @Mapping(
             target = "itemCount",
-            expression = "java(order.getItems().stream().mapToInt(com.huumod.ecommerce.order.entity.OrderItem::getQuantity).sum())"
+            expression = "java(order.getItems().stream().mapToInt(OrderItem::getQuantity).sum())"
     )
     OrderSummaryResponse toSummaryResponse(Order order);
 }

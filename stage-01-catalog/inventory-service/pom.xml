@@ -78,10 +78,6 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>com.huumod</groupId>
-            <artifactId>product-service</artifactId>
-        </dependency>
 
     </dependencies>
 

@@ -9,7 +9,6 @@ import com.huumod.inventory.dto.response.InventoryPhoneResponse;
 import com.huumod.inventory.entity.InventoryPhone;
 import com.huumod.inventory.mapper.InventoryPhoneMapper;
 import com.huumod.inventory.repository.InventoryPhoneRepository;
-import com.huumod.product.repository.PhoneRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -24,17 +23,13 @@ import org.springframework.transaction.annotation.Transactional;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class InventoryPhoneService {
 
-    InventoryPhoneRepository repository;
-    InventoryPhoneMapper mapper;
-    PhoneRepository phoneRepository;
+    InventoryPhoneRepository inventoryPhoneRepository;
+    InventoryPhoneMapper inventoryPhoneMapper;
 
     @Transactional
     public InventoryPhoneResponse create(InventoryPhoneRequest request) {
 
-        if (!phoneRepository.existsById(request.getProductId()))
-            throw new AppException(ErrorCode.PHONE_NOT_FOUND);
-
-        if (repository.existsByProductId(request.getProductId()))
+        if (inventoryPhoneRepository.existsByProductId(request.getProductId()))
             throw new AppException(ErrorCode.INVENTORY_EXSITED);
 
         var inventory = InventoryPhone.builder()
@@ -47,25 +42,25 @@ public class InventoryPhoneService {
                 ).status(InventoryStatus.ACTIVE)
                 .build();
 
-        return mapper.toResponse(repository.save(inventory));
+        return inventoryPhoneMapper.toResponse(inventoryPhoneRepository.save(inventory));
     }
 
     @Transactional(readOnly = true)
     public InventoryPhoneResponse getById(String id) {
 
-        var inventory = repository.findById(id).orElseThrow(
+        var inventory = inventoryPhoneRepository.findById(id).orElseThrow(
                 () -> new AppException(ErrorCode.INVENTORY_NOT_FOUND));
 
-        return mapper.toResponse(inventory);
+        return inventoryPhoneMapper.toResponse(inventory);
     }
 
     @Transactional(readOnly = true)
     public InventoryPhoneResponse getByProductId(String productId) {
 
-        var inventory = repository.findByProductId(productId).orElseThrow(
+        var inventory = inventoryPhoneRepository.findByProductId(productId).orElseThrow(
                 () -> new AppException(ErrorCode.INVENTORY_NOT_FOUND));
 
-        return mapper.toResponse(inventory);
+        return inventoryPhoneMapper.toResponse(inventory);
     }
 
     @Transactional(readOnly = true)
@@ -77,8 +72,8 @@ public class InventoryPhoneService {
         var pageable = PageRequest.of(page - 1, size, Sort.by("updatedAt").descending());
 
         var pageData = status == null
-                ? repository.findAll(pageable)
-                : repository.findAllByStatus(status, pageable);
+                ? inventoryPhoneRepository.findAll(pageable)
+                : inventoryPhoneRepository.findAllByStatus(status, pageable);
 
         return PageResponse.<InventoryPhoneResponse>builder()
                 .currentPage(page)
@@ -86,7 +81,7 @@ public class InventoryPhoneService {
                 .totalPages(pageData.getTotalPages())
                 .totalElements(pageData.getTotalElements())
                 .data(pageData.getContent().stream()
-                        .map(mapper::toResponse)
+                        .map(inventoryPhoneMapper::toResponse)
                         .toList())
                 .build();
     }
@@ -94,7 +89,7 @@ public class InventoryPhoneService {
     @Transactional
     public InventoryPhoneResponse stockIn(String productId, StockInRequest request) {
 
-        var inventory = repository.findByProductIdForUpdate(productId).orElseThrow(
+        var inventory = inventoryPhoneRepository.findByProductIdForUpdate(productId).orElseThrow(
                 () -> new AppException(ErrorCode.INVENTORY_NOT_FOUND));
 
         if (inventory.getStatus() != InventoryStatus.ACTIVE)
@@ -102,13 +97,13 @@ public class InventoryPhoneService {
 
         inventory.setQuantity(Math.addExact(inventory.getQuantity(), request.getQuantity()));
 
-        return mapper.toResponse(repository.save(inventory));
+        return inventoryPhoneMapper.toResponse(inventoryPhoneRepository.save(inventory));
     }
 
     @Transactional
     public InventoryPhoneResponse adjust(String productId, StockAdjustmentRequest request) {
 
-        var inventory = repository.findByProductIdForUpdate(productId).orElseThrow(
+        var inventory = inventoryPhoneRepository.findByProductIdForUpdate(productId).orElseThrow(
                 () -> new AppException(ErrorCode.INVENTORY_NOT_FOUND));
 
         if (request.getActualQuantity() < inventory.getReservedQuantity())
@@ -116,13 +111,13 @@ public class InventoryPhoneService {
 
         inventory.setQuantity(request.getActualQuantity());
 
-        return mapper.toResponse(repository.save(inventory));
+        return inventoryPhoneMapper.toResponse(inventoryPhoneRepository.save(inventory));
     }
 
     @Transactional
     public void deactivate(String productId) {
 
-        var inventory = repository.findByProductIdForUpdate(productId).orElseThrow(
+        var inventory = inventoryPhoneRepository.findByProductIdForUpdate(productId).orElseThrow(
                 () -> new AppException(ErrorCode.INVENTORY_NOT_FOUND));
 
         if (inventory.getReservedQuantity() > 0)
@@ -130,7 +125,7 @@ public class InventoryPhoneService {
 
         inventory.setStatus(InventoryStatus.INACTIVE);
 
-        repository.save(inventory);
+        inventoryPhoneRepository.save(inventory);
     }
 
     @Transactional(readOnly = true)
@@ -138,7 +133,7 @@ public class InventoryPhoneService {
 
         Sort sort = Sort.by("updatedAt").descending();
         Pageable pageable = PageRequest.of(page - 1, size, sort);
-        var pageData = repository.findLowStock(pageable);
+        var pageData = inventoryPhoneRepository.findLowStock(pageable);
 
         return PageResponse.<InventoryPhoneResponse>builder()
                 .currentPage(page)
@@ -146,7 +141,7 @@ public class InventoryPhoneService {
                 .totalPages(pageData.getTotalPages())
                 .totalElements(pageData.getTotalElements())
                 .data(pageData.getContent().stream()
-                        .map(mapper::toResponse)
+                        .map(inventoryPhoneMapper::toResponse)
                         .toList())
                 .build();
     }
