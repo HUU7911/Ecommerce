@@ -26,6 +26,8 @@ public class SecurityConfig {
     @NonFinal
     private final String[] POST_PUBLIC_MATCHERS = {
             "/auth/login",
+            "/auth/outbound/identity",
+            "/auth/introspect",
             "/users/create",
     };
 

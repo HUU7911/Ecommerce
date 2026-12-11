@@ -1,16 +1,21 @@
 package com.huumod.ecommerce.service;
 
 import com.huumod.ecommerce.dto.request.AuthenticationRequest;
+import com.huumod.ecommerce.dto.request.ExchangeTokenRequest;
 import com.huumod.ecommerce.dto.request.IntrospectRequest;
 import com.huumod.ecommerce.dto.request.JwtRequest;
 import com.huumod.ecommerce.dto.response.AuthenticationResponse;
 import com.huumod.ecommerce.dto.response.IntrospectResponse;
 import com.huumod.contract.exception.AppException;
 import com.huumod.contract.exception.ErrorCode;
+import com.huumod.ecommerce.repository.OutboundIdentityClient;
+import com.huumod.ecommerce.repository.OutboundUserClient;
+import com.huumod.identity.dto.request.UserCreationRequest;
 import com.huumod.identity.entity.InvalidateToken;
 import com.huumod.identity.entity.User;
 import com.huumod.identity.repository.InvalidateTokenRepository;
 import com.huumod.identity.repository.UserRepository;
+import com.huumod.identity.service.UserService;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jose.crypto.MACVerifier;
@@ -29,6 +34,7 @@ import java.text.ParseException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
+import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.UUID;
 
@@ -49,9 +55,27 @@ public class AuthenticationService {
     @Value("${jwt.refreshable-duration}")
     int jwtRefreshableDuration;
 
+    @NonFinal
+    @Value("${outbound.client-id}")
+    String CLIENT_ID;
+
+    @NonFinal
+    @Value("${outbound.client-secret}")
+    String CLIENT_SECRET;
+
+    @NonFinal
+    @Value("${outbound.redirect-url}")
+    String REDIRECT_URL;
+
+    @NonFinal
+    private static final String GRANT_TYPE = "authorization_code";
+
     UserRepository userRepository;
     PasswordEncoder passwordEncoder;
     InvalidateTokenRepository invalidateTokenRepository;
+    OutboundIdentityClient outboundIdentityClient;
+    OutboundUserClient outboundUserClient;
+    UserService userService;
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) throws AppException {
         var user = (request.getName().contains("@")
@@ -66,6 +90,37 @@ public class AuthenticationService {
         }
 
         var token = generateToken(user);
+
+        return AuthenticationResponse.builder()
+                .token(token)
+                .authenticated(true)
+                .build();
+    }
+
+    public AuthenticationResponse outboundAuthenticate(String code) {
+        var response = outboundIdentityClient.token(ExchangeTokenRequest.builder()
+                        .code(code)
+                        .clientId(CLIENT_ID)
+                        .clientSecret(CLIENT_SECRET)
+                        .redirectUrl(REDIRECT_URL)
+                        .grantType(GRANT_TYPE)
+                .build());
+
+        var userInfo = outboundUserClient.getUserInfo("json", response.getAccessToken());
+
+        var user = userRepository.findByEmail(userInfo.getEmail()).orElse(null);
+
+        if (Objects.isNull(user)) {
+            userService.createUser(UserCreationRequest.builder()
+                            .username(userInfo.getName())
+                            .firstName(userInfo.getFamilyName())
+                            .lastName(userInfo.getGivenName())
+                            .email(userInfo.getEmail())
+                    .build());
+        }
+
+        assert user != null;
+        String token = generateToken(user);
 
         return AuthenticationResponse.builder()
                 .token(token)

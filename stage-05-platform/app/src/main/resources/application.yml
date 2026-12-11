@@ -104,6 +104,13 @@ minio:
     secretKey: ${SECRET_KEY}
     bucket: ${BUCKET}
 
+# Login google
+outbound:
+  client-id: ${CLIENT_ID}
+  client-secret: ${CLIENT_SECRET}
+  redirect-url: ${REDIRECT_URL}
+  google-url: https://oauth2.googleapis.com
+
 logging:
   level:
     org.hibernate.orm.connections.pooling: WARN
