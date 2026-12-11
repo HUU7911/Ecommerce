@@ -1,4 +1,4 @@
-package com.huumod.cart.controller;
+package com.huumod.ecommerce.controller;
 
 import com.huumod.cart.dto.request.AddCartItemRequest;
 import com.huumod.cart.dto.request.SelectCartItemRequest;

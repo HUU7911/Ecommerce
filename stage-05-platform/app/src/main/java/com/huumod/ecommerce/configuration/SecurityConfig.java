@@ -24,14 +24,19 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     @NonFinal
-    private final String[] PUBLIC_MATCHERS = {
-            "/auth/**",
+    private final String[] POST_PUBLIC_MATCHERS = {
+            "/auth/login",
             "/users/create",
     };
 
     @NonFinal
     private final String[] GET_PUBLIC_ENDPOINT = {
             "/search/product"
+    };
+
+    @NonFinal
+    private final String[] POST_AUTH = {
+            
     };
 
     @NonFinal
@@ -49,7 +54,7 @@ public class SecurityConfig {
 
         http.authorizeHttpRequests(authorizeRequests ->
                 authorizeRequests
-                        .requestMatchers(HttpMethod.POST,PUBLIC_MATCHERS).permitAll()
+                        .requestMatchers(HttpMethod.POST,POST_PUBLIC_MATCHERS).permitAll()
                         .requestMatchers(HttpMethod.GET, GET_PUBLIC_ENDPOINT).permitAll()
                         .requestMatchers(INVENTORY).hasAnyRole(RoleDefine.ADMIN.name(), RoleDefine.STAFF.name())
                         .anyRequest().authenticated());

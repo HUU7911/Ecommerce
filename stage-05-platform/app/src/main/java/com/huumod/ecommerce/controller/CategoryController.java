@@ -1,4 +1,4 @@
-package com.huumod.product.controller;
+package com.huumod.ecommerce.controller;
 
 import com.huumod.contract.ApiResponse;
 import com.huumod.product.dto.request.CategoryRequest;

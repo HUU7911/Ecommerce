@@ -73,7 +73,7 @@ spring:
 
 # Server
 server:
-  port: 8888
+  port: 8080
   forward-headers-strategy: native
   servlet:
     context-path: /api/v1/ecommerce

@@ -1,4 +1,4 @@
-package com.huumod.inventory.controller;
+package com.huumod.ecommerce.controller;
 
 import com.huumod.contract.ApiResponse;
 import com.huumod.contract.PageResponse;

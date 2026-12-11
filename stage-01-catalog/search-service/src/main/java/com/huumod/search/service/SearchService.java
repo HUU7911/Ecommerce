@@ -14,7 +14,6 @@ import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.SearchHit;
 import org.springframework.data.elasticsearch.core.SearchHits;
 import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -30,23 +29,23 @@ public class SearchService {
     static int MAX_PAGE_SIZE = 90;
 
     public PageResponse<PhoneDocument> searchProduct(String keyword, String category, BigDecimal price, int page, int size) {
-
-        int safePage = Math.max(page, 0);
+        int safePage = Math.max(page, 1);
         int safeSize = Math.clamp(size, 1, MAX_PAGE_SIZE);
 
-        Sort sort = Sort.by("createdAt").descending();
-        Pageable pageable = PageRequest.of(page-1, size, sort);
+        Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
+        Pageable pageable = PageRequest.of(safePage - 1, safeSize, sort);
 
         NativeQuery nativeQuery = NativeQuery.builder()
                 .withQuery(phoneQuery.build(keyword, category, price))
                 .withPageable(pageable)
                 .build();
 
-        SearchHits<PhoneDocument> hit = elasticsearchOperations.search(nativeQuery, PhoneDocument.class);
-        List<PhoneDocument> documents = hit.stream()
+        SearchHits<PhoneDocument> hits = elasticsearchOperations.search(nativeQuery, PhoneDocument.class);
+        List<PhoneDocument> documents = hits.stream()
                 .map(SearchHit::getContent)
                 .toList();
-        long total = hit.getTotalHits();
+
+        long total = hits.getTotalHits();
 
         return PageResponse.<PhoneDocument>builder()
                 .currentPage(safePage)

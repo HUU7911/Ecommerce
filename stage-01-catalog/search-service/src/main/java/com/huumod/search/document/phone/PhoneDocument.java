@@ -4,7 +4,6 @@ import jakarta.persistence.Id;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.springframework.data.elasticsearch.annotations.*;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -17,13 +16,13 @@ import java.util.Set;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Setting(settingPath = "/elasticsearch/product-setting.json")
 public class PhoneDocument {
-
     @Id
     String id;
 
     @MultiField(
             mainField = @Field(type = FieldType.Text, analyzer = "vi_accent"),
-            otherFields = @InnerField(suffix = "folded", type = FieldType.Text, analyzer = "vi_folded"))
+            otherFields = @InnerField(suffix = "folded", type = FieldType.Text, analyzer = "vi_folded")
+    )
     String name;
 
     @Field(type = FieldType.Text, analyzer = "vi_folded")
@@ -41,5 +40,6 @@ public class PhoneDocument {
     @Field(type = FieldType.Object)
     PhoneDocumentDetail detail;
 
+    @Field(type = FieldType.Date, format = DateFormat.date)
     LocalDate createdAt;
 }
