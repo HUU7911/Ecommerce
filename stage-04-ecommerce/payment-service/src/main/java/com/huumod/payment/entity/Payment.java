@@ -26,8 +26,8 @@ public class Payment {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "order_id", nullable = false)
-    private UUID orderId;
+    @Column(name = "order_id", nullable = false, length = 255)
+    private String orderId;
 
     @Column(name = "payment_code", nullable = false, unique = true, length = 50)
     private String paymentCode;

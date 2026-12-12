@@ -1,5 +1,6 @@
 package com.huumod.contract.constant;
 
 public enum PaymentMethod {
-    COD
+    COD,
+    BANK_TRANSFER
 }

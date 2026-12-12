@@ -12,9 +12,11 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
 
     Optional<Payment> findByPaymentCode(String paymentCode);
 
-    List<Payment> findByOrderId(UUID orderId);
+    List<Payment> findByOrderId(String orderId);
 
-    Optional<Payment> findFirstByOrderIdAndStatusOrderByCreatedAtDesc(UUID orderId, PaymentStatus status);
+    Optional<Payment> findFirstByOrderIdAndStatusOrderByCreatedAtDesc(String orderId, PaymentStatus status);
+
+    List<Payment> findAllByStatusAndExpiresAtBefore(PaymentStatus status, java.time.Instant expiresAt);
 
     boolean existsByPaymentCode(String paymentCode);
 }

@@ -57,7 +57,13 @@ public enum ErrorCode {
     ORDER_IDEMPOTENCY_CONFLICT(1034, "idempotency key conflict", HttpStatus.CONFLICT),
     ORDER_INVALID_PAYMENT_METHOD(1035, "invalid order payment method", HttpStatus.BAD_REQUEST),
     ORDER_INVALID_AMOUNT(1036, "invalid order amount", HttpStatus.BAD_REQUEST),
-    ORDER_RESERVATION_NOT_FOUND(1037, "order reservation not found", HttpStatus.NOT_FOUND);
+    ORDER_RESERVATION_NOT_FOUND(1037, "order reservation not found", HttpStatus.NOT_FOUND),
+
+    PAYMENT_PROVIDER_UNAVAILABLE(1038, "payment unavailable", HttpStatus.SERVICE_UNAVAILABLE),
+    PAYMENT_NOT_FOUND(1038, "payment not found", HttpStatus.NOT_FOUND),
+    PAYMENT_INVALID_STATUS(1039, "invalid payment status", HttpStatus.CONFLICT),
+    PAYMENT_INVALID_AMOUNT(1040, "invalid payment amount", HttpStatus.BAD_REQUEST),
+    ;
 
     private final int code;
     private final String message;
