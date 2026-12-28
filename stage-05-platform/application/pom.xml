@@ -12,7 +12,7 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
 
-    <artifactId>app</artifactId>
+    <artifactId>application</artifactId>
     <name>ONETECHPHONE Application</name>
     <description>Runnable assembly of all business modules</description>
 
