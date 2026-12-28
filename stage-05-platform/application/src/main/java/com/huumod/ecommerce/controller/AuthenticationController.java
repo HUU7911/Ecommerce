@@ -1,13 +1,17 @@
 package com.huumod.ecommerce.controller;
 
 import com.huumod.contract.ApiResponse;
+import com.huumod.ecommerce.configuration.CookieConfig;
 import com.huumod.ecommerce.dto.request.AuthenticationRequest;
 import com.huumod.ecommerce.dto.request.IntrospectRequest;
 import com.huumod.ecommerce.dto.request.JwtRequest;
 import com.huumod.ecommerce.dto.response.AuthenticationResponse;
 import com.huumod.ecommerce.dto.response.IntrospectResponse;
 import com.huumod.ecommerce.service.AuthenticationService;
+import lombok.experimental.NonFinal;
+import org.springframework.beans.factory.annotation.Value;
 import com.nimbusds.jose.JOSEException;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -22,11 +26,24 @@ import java.text.ParseException;
 public class AuthenticationController {
 
     AuthenticationService authenticationService;
+    CookieConfig cookieConfig;
+
+    @NonFinal
+    @Value("${jwt.refreshable-duration}")
+    long refreshableDuration;
 
     @PostMapping("/login")
-    ApiResponse<AuthenticationResponse> login(@RequestBody AuthenticationRequest request) {
+    ApiResponse<AuthenticationResponse> authenticate(
+            @RequestBody AuthenticationRequest request,
+            HttpServletResponse response
+    ) {
+        var result = authenticationService.authenticate(request);
+        response.addHeader("Set-Cookie",
+                cookieConfig.createAccessTokenCookie(result.getToken(), refreshableDuration).toString());
         return ApiResponse.<AuthenticationResponse>builder()
-                .results(authenticationService.authenticate(request))
+                .results(AuthenticationResponse.builder()
+                        .authenticated(true)
+                        .build())
                 .build();
     }
 
@@ -38,26 +55,50 @@ public class AuthenticationController {
                 .build();
     }
 
-    @PostMapping("/outbound/identity")
-    ApiResponse<AuthenticationResponse> outboundIdentityClient(@RequestParam("code") String code){
-        return ApiResponse.<AuthenticationResponse>builder()
-                .results(authenticationService.outboundAuthenticate(code))
-                .build();
-    }
-
-    @PostMapping("/refreshToken")
-    ApiResponse<AuthenticationResponse> refreshToken(@RequestBody JwtRequest request)
-            throws ParseException, JOSEException {
-        return ApiResponse.<AuthenticationResponse>builder()
-                .results(authenticationService.refreshToken(request))
-                .build();
-    }
-
     @PostMapping("/logout")
-    ApiResponse<Void> logout(@RequestBody JwtRequest request) {
-        authenticationService.logout(request);
+    ApiResponse<Void> logout(
+            @CookieValue(name = "ACCESS_TOKEN", required = false) String token,
+            HttpServletResponse response
+    ) {
+        if (token != null && !token.isBlank()) {
+            authenticationService.logout(JwtRequest.builder().token(token).build());
+        }
+        response.addHeader("Set-Cookie", cookieConfig.clearAccessTokenCookie().toString());
         return ApiResponse.<Void>builder()
-                .message("logout successfully")
+                .message("Successfully logged out")
+                .build();
+    }
+
+    @PostMapping("/refresh")
+    ApiResponse<AuthenticationResponse> refreshToken(
+            @CookieValue(name = "ACCESS_TOKEN", required = false) String token,
+            HttpServletResponse response
+    ) throws ParseException, JOSEException {
+        var result = authenticationService.refreshToken(
+                JwtRequest.builder()
+                        .token(token)
+                        .build()
+        );
+        response.addHeader("Set-Cookie", cookieConfig.createAccessTokenCookie(result.getToken(), refreshableDuration).toString());
+        return ApiResponse.<AuthenticationResponse>builder()
+                .results(AuthenticationResponse.builder()
+                        .authenticated(true)
+                        .build())
+                .build();
+    }
+
+    @PostMapping("/outbound/identity")
+    ApiResponse<AuthenticationResponse> outboundIdentity(
+            @RequestParam("code") String code,
+            HttpServletResponse response
+    ) {
+        var result = authenticationService.outboundAuthenticate(code);
+        response.addHeader("Set-Cookie",
+                cookieConfig.createAccessTokenCookie(result.getToken(), refreshableDuration).toString());
+        return ApiResponse.<AuthenticationResponse>builder()
+                .results(AuthenticationResponse.builder()
+                        .authenticated(true)
+                        .build())
                 .build();
     }
 }

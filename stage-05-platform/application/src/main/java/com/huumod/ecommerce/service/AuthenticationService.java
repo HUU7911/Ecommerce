@@ -128,28 +128,28 @@ public class AuthenticationService {
                 .build();
     }
 
-    public AuthenticationResponse refreshToken(JwtRequest request) throws AppException, ParseException, JOSEException {
-        var sigJwt = verifyToken(request.getToken(), true);
+    public AuthenticationResponse refreshToken(JwtRequest request) throws ParseException, JOSEException {
+        var sigJWT = verifyToken(request.getToken(), true);
 
-        String jti = sigJwt.getJWTClaimsSet().getJWTID();
-        Date expiryTime = sigJwt.getJWTClaimsSet().getExpirationTime();
+        var jti = sigJWT.getJWTClaimsSet().getJWTID();
+        var expiryTime = sigJWT.getJWTClaimsSet().getExpirationTime();
 
-        InvalidateToken invalidateToken = InvalidateToken.builder()
+        InvalidateToken validate = InvalidateToken.builder()
                 .id(jti)
                 .expiryTime(expiryTime)
                 .build();
-        invalidateTokenRepository.save(invalidateToken);
+        invalidateTokenRepository.save(validate);
 
-        String userId = sigJwt.getJWTClaimsSet().getSubject();
+        var username = sigJWT.getJWTClaimsSet().getSubject();
 
-        var user = userRepository.findById(userId).orElseThrow(
-                () -> new AppException(ErrorCode.USER_NOT_FOUND)
+        var user = userRepository.findById(username).orElseThrow(
+                () -> new AppException(ErrorCode.UNAUTHENTICATED)
         );
 
-        String token = generateToken(user);
+        var generatedToken = generateToken(user);
 
         return AuthenticationResponse.builder()
-                .token(token)
+                .token(generatedToken)
                 .authenticated(true)
                 .build();
     }
@@ -215,28 +215,35 @@ public class AuthenticationService {
         }
     }
 
-    public SignedJWT verifyToken(String token, boolean isRefresh) throws JOSEException, ParseException {
-        JWSVerifier verifier = new MACVerifier(jwtSignerKey.getBytes());
+    private SignedJWT verifyToken(String token, boolean forRefresh)
+            throws JOSEException, ParseException {
 
-        SignedJWT signedJWT = SignedJWT.parse(token);
-
-        Date expiryTime = (isRefresh)
-                ? new Date(signedJWT
-                .getJWTClaimsSet()
-                .getIssueTime()
-                .toInstant()
-                .plus(jwtRefreshableDuration, ChronoUnit.SECONDS)
-                .toEpochMilli())
-                : signedJWT.getJWTClaimsSet().getExpirationTime();
-
-        var verified = signedJWT.verify(verifier);
-
-        if (!(verified && expiryTime.after(new Date()))) {
+        if (token == null || token.isBlank()) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
 
-        if (invalidateTokenRepository.existsById(signedJWT.getJWTClaimsSet().getJWTID()))
+        SignedJWT signedJWT = SignedJWT.parse(token);
+
+        if (!signedJWT.verify(new MACVerifier(jwtSignerKey.getBytes()))) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+
+        var claims = signedJWT.getJWTClaimsSet();
+        String jti = claims.getJWTID();
+        Date issueTime = claims.getIssueTime();
+        Date expiryTime = claims.getExpirationTime();
+
+        if (jti == null || issueTime == null || expiryTime == null) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+
+        Instant deadline = forRefresh
+                ? issueTime.toInstant().plus(jwtRefreshableDuration, ChronoUnit.SECONDS)
+                : expiryTime.toInstant();
+
+        if (!deadline.isAfter(Instant.now()) || invalidateTokenRepository.existsById(jti)) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
 
         return signedJWT;
     }
