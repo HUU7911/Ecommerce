@@ -40,6 +40,27 @@
             <artifactId>search-service</artifactId>
         </dependency>
 
+        <!-- Stage 03 - AI -->
+        <dependency>
+            <groupId>com.huumod</groupId>
+            <artifactId>ai-engine</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.huumod</groupId>
+            <artifactId>chat-service</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.huumod</groupId>
+            <artifactId>knowledge</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.huumod</groupId>
+            <artifactId>rag</artifactId>
+        </dependency>
+
         <!-- Stage 04 - Ecommerce -->
         <dependency>
             <groupId>com.huumod</groupId>

@@ -23,7 +23,11 @@
         <module>stage-01-catalog/product-service</module>
         <module>stage-01-catalog/search-service</module>
 
+        <!-- Stage 03 - AI -->
         <module>stage-03-ai/chat-service</module>
+        <module>stage-03-ai/ai-engine</module>
+        <module>stage-03-ai/knowledge</module>
+        <module>stage-03-ai/rag</module>
 
         <!-- Stage 04 - Ecommerce -->
         <module>stage-04-ecommerce/cart-service</module>
@@ -144,6 +148,30 @@
             <dependency>
                 <groupId>com.huumod</groupId>
                 <artifactId>post-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.huumod</groupId>
+                <artifactId>ai-engine</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.huumod</groupId>
+                <artifactId>chat-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.huumod</groupId>
+                <artifactId>knowledge</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.huumod</groupId>
+                <artifactId>rag</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
