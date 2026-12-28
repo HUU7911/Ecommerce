@@ -35,7 +35,7 @@ public class GlobalExceptionHandler {
         log.warn("Application error: code={}, message={}", errorCode.getCode(), errorCode.getMessage());
 
         return buildResponse(
-                HttpStatusCode.valueOf(errorCode.getHttpStatus()),
+                HttpStatusCode.valueOf(errorCode.getHttpStatus().value()),
                 errorCode.getCode(),
                 errorCode.getMessage());
     }
@@ -45,7 +45,7 @@ public class GlobalExceptionHandler {
         ErrorCode errorCode = ErrorCode.UNAUTHENTICATED;
 
         return buildResponse(
-                HttpStatusCode.valueOf(errorCode.getHttpStatus()),
+                HttpStatusCode.valueOf(errorCode.getHttpStatus().value()),
                 errorCode.getCode(),
                 errorCode.getMessage());
     }
@@ -55,7 +55,7 @@ public class GlobalExceptionHandler {
         ErrorCode errorCode = ErrorCode.UNAUTHORIZED;
 
         return buildResponse(
-                HttpStatusCode.valueOf(errorCode.getHttpStatus()),
+                HttpStatusCode.valueOf(errorCode.getHttpStatus().value()),
                 errorCode.getCode(),
                 errorCode.getMessage());
     }

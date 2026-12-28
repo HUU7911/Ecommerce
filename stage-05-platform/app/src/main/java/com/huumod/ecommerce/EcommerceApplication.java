@@ -16,7 +16,8 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
         "com.huumod.product.entity",
         "com.huumod.cart.entity",
         "com.huumod.inventory.entity",
-        "com.huumod.order.entity"
+        "com.huumod.order.entity",
+        "com.huumod.payment.entity"
 })
 @EnableJpaRepositories(basePackages = {
         "com.huumod.identity.repository",
@@ -24,7 +25,8 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
         "com.huumod.product.repository",
         "com.huumod.cart.repository",
         "com.huumod.inventory.repository",
-        "com.huumod.order.repository"
+        "com.huumod.order.repository",
+        "com.huumod.payment.repository"
 })
 @EnableMongoRepositories(basePackages = "com.huumod.file.repository")
 @EnableElasticsearchRepositories(basePackages = "com.huumod.search.repository")

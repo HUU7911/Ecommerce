@@ -23,6 +23,8 @@
         <module>stage-01-catalog/product-service</module>
         <module>stage-01-catalog/search-service</module>
 
+        <module>stage-03-ai/chat-service</module>
+
         <!-- Stage 04 - Ecommerce -->
         <module>stage-04-ecommerce/cart-service</module>
         <module>stage-04-ecommerce/order-service</module>
