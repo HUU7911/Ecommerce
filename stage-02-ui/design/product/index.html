@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Danh sách sản phẩm - ONETECH PHONE</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: '#0066FF',
+                        brandDark: '#0052CC',
+                        accent: '#FF5500',
+                        surface: '#F4F6F8',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F4F6F8; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+<!-- TOP BAR -->
+<div class="bg-slate-900 text-slate-300 text-xs py-1.5 hidden md:block">
+    <div class="max-w-7xl mx-auto px-4 flex justify-between items-center">
+        <div class="flex items-center gap-4">
+            <span><i class="fa-solid fa-truck-fast text-brand mr-1"></i> Freeship toàn quốc đơn từ 500K</span>
+            <span><i class="fa-solid fa-shield-halved text-brand mr-1"></i> Cam kết chính hãng 100%</span>
+            <span><i class="fa-solid fa-rotate text-brand mr-1"></i> Lỗi 1 đổi 1 trong 30 ngày</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <a href="index.html" class="hover:text-white transition">Trang chủ</a>
+            <a href="profile.html" class="hover:text-white transition">Hồ sơ</a>
+            <span class="text-white font-semibold"><i class="fa-solid fa-phone mr-1 text-accent"></i> Hotline: 1800.6868</span>
+        </div>
+    </div>
+</div>
+
+<!-- HEADER CỐ ĐỊNH -->
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+        <a href="index.html" class="flex items-center gap-2.5 shrink-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-blue-800 text-white flex items-center justify-center shadow-md shadow-brand/20">
+                <i class="fa-solid fa-microchip text-xl"></i>
+            </div>
+            <div class="leading-tight">
+                <span class="font-extrabold text-xl tracking-tight text-slate-900">ONE<span class="text-brand">TECH</span></span>
+                <span class="block text-[10px] font-bold tracking-[0.2em] text-slate-500">PHONE & GEAR</span>
+            </div>
+        </a>
+
+        <!-- Tìm kiếm -->
+        <div class="flex-1 max-w-xl relative">
+            <input
+                    id="searchInput"
+                    type="text"
+                    oninput="renderProducts()"
+                    placeholder="Tìm điện thoại, ốp lưng MagSafe, cáp sạc 100W, củ sạc GaN..."
+                    class="w-full pl-4 pr-11 py-2.5 rounded-full bg-slate-100 border border-transparent focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none text-sm transition"
+            />
+            <button class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-brand text-white hover:bg-brandDark flex items-center justify-center transition">
+                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+            </button>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <a href="profile.html" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition">
+                <i class="fa-regular fa-user"></i> <span>Tài khoản</span>
+            </a>
+            <button onclick="toggleCart(true)" class="relative flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-sm font-semibold transition">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span class="hidden sm:inline">Giỏ hàng</span>
+                <span id="cartCount" class="ml-0.5 min-w-[20px] h-5 px-1 rounded-full bg-accent text-white text-xs font-bold flex items-center justify-center">0</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Thanh lọc nhanh theo loại sản phẩm -->
+    <nav class="bg-white border-t border-slate-100 overflow-x-auto no-scrollbar">
+        <div id="categoryChips" class="max-w-7xl mx-auto px-4 flex items-center gap-2 text-xs sm:text-sm font-medium h-12 whitespace-nowrap">
+            <button onclick="setCategory('all')" data-cat="all" class="cat-chip px-3.5 py-1.5 rounded-full bg-brand text-white font-semibold transition">Tất cả</button>
+            <button onclick="setCategory('Điện thoại')" data-cat="Điện thoại" class="cat-chip px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><i class="fa-solid fa-mobile-screen-button mr-1.5 text-slate-400"></i>Điện thoại</button>
+            <button onclick="setCategory('Ốp lưng')" data-cat="Ốp lưng" class="cat-chip px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><i class="fa-solid fa-shield-halved mr-1.5 text-slate-400"></i>Ốp lưng</button>
+            <button onclick="setCategory('Cáp sạc')" data-cat="Cáp sạc" class="cat-chip px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><i class="fa-solid fa-plug mr-1.5 text-slate-400"></i>Cáp sạc</button>
+            <button onclick="setCategory('Củ sạc')" data-cat="Củ sạc" class="cat-chip px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><i class="fa-solid fa-bolt mr-1.5 text-slate-400"></i>Củ sạc</button>
+            <button onclick="setCategory('Laptop')" data-cat="Laptop" class="cat-chip px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><i class="fa-solid fa-laptop mr-1.5 text-slate-400"></i>Laptop</button>
+            <button onclick="setCategory('Tai nghe')" data-cat="Tai nghe" class="cat-chip px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><i class="fa-solid fa-headphones mr-1.5 text-slate-400"></i>Tai nghe</button>
+        </div>
+    </nav>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- TIÊU ĐỀ & THANH SẮP XẾP -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Kho sản phẩm ONETECH PHONE</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Hiển thị <strong id="resultCount" class="text-slate-900">0</strong> sản phẩm chính hãng đầy đủ thông số & tồn kho.</p>
+        </div>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+            <select id="sortSelect" onchange="renderProducts()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-medium outline-none focus:border-brand">
+                <option value="featured">Sắp xếp: Nổi bật</option>
+                <option value="price-asc">Giá: Thấp đến cao</option>
+                <option value="price-desc">Giá: Cao đến thấp</option>
+                <option value="sold-desc">Bán chạy nhất</option>
+            </select>
+            <div class="flex bg-white border border-slate-200 rounded-xl p-1">
+                <button id="gridViewBtn" onclick="setViewMode('grid')" class="w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center transition" title="Dạng lưới">
+                    <i class="fa-solid fa-grip text-xs"></i>
+                </button>
+                <button id="listViewBtn" onclick="setViewMode('list')" class="w-8 h-8 rounded-lg text-slate-500 hover:text-slate-900 flex items-center justify-center transition" title="Dạng danh sách chi tiết">
+                    <i class="fa-solid fa-list text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- BỘ LỌC BÊN TRÁI -->
+        <aside class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-6 lg:sticky lg:top-32">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h2 class="font-extrabold text-slate-900 flex items-center gap-2 text-sm uppercase tracking-wider">
+                    <i class="fa-solid fa-sliders text-brand"></i> Bộ lọc sản phẩm
+                </h2>
+                <button onclick="resetFilters()" class="text-xs font-semibold text-brand hover:underline">Đặt lại</button>
+            </div>
+
+            <!-- Lọc theo loại -->
+            <div class="space-y-2">
+                <h3 class="text-xs font-bold uppercase text-slate-500">Loại sản phẩm</h3>
+                <div id="sidebarCategories" class="space-y-1.5 text-sm">
+                    <label class="flex items-center gap-2.5 cursor-pointer"><input type="radio" name="sideCat" value="all" checked onchange="setCategory(this.value)" class="accent-brand" /> <span>Tất cả</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer"><input type="radio" name="sideCat" value="Điện thoại" onchange="setCategory(this.value)" class="accent-brand" /> <span>Điện thoại</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer"><input type="radio" name="sideCat" value="Ốp lưng" onchange="setCategory(this.value)" class="accent-brand" /> <span>Ốp lưng</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer"><input type="radio" name="sideCat" value="Cáp sạc" onchange="setCategory(this.value)" class="accent-brand" /> <span>Cáp sạc</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer"><input type="radio" name="sideCat" value="Củ sạc" onchange="setCategory(this.value)" class="accent-brand" /> <span>Củ sạc</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer"><input type="radio" name="sideCat" value="Laptop" onchange="setCategory(this.value)" class="accent-brand" /> <span>Laptop</span></label>
+                    <label class="flex items-center gap-2.5 cursor-pointer"><input type="radio" name="sideCat" value="Tai nghe" onchange="setCategory(this.value)" class="accent-brand" /> <span>Tai nghe</span></label>
+                </div>
+            </div>
+
+            <!-- Lọc theo khoảng giá -->
+            <div class="space-y-3 border-t border-slate-100 pt-4">
+                <h3 class="text-xs font-bold uppercase text-slate-500">Khoảng giá</h3>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <button onclick="setPriceRange('all', this)" class="price-btn px-2.5 py-2 rounded-lg border border-brand bg-blue-50 text-brand font-bold transition" data-range="all">Mọi mức giá</button>
+                    <button onclick="setPriceRange('under-1m', this)" class="price-btn px-2.5 py-2 rounded-lg border border-slate-200 text-slate-700 hover:border-brand transition" data-range="under-1m">Dưới 1 triệu</button>
+                    <button onclick="setPriceRange('1m-10m', this)" class="price-btn px-2.5 py-2 rounded-lg border border-slate-200 text-slate-700 hover:border-brand transition" data-range="1m-10m">1 - 10 triệu</button>
+                    <button onclick="setPriceRange('10m-25m', this)" class="price-btn px-2.5 py-2 rounded-lg border border-slate-200 text-slate-700 hover:border-brand transition" data-range="10m-25m">10 - 25 triệu</button>
+                    <button onclick="setPriceRange('over-25m', this)" class="price-btn col-span-2 px-2.5 py-2 rounded-lg border border-slate-200 text-slate-700 hover:border-brand transition" data-range="over-25m">Trên 25 triệu</button>
+                </div>
+
+                <div class="pt-2 space-y-1.5">
+                    <div class="flex justify-between text-xs text-slate-600">
+                        <span>Giá tối đa:</span>
+                        <span id="maxPriceLabel" class="font-bold text-accent">50.000.000₫</span>
+                    </div>
+                    <input id="maxPriceSlider" type="range" min="100000" max="50000000" step="100000" value="50000000" oninput="onSliderChange(this.value)" class="w-full accent-brand cursor-pointer" />
+                </div>
+            </div>
+
+            <!-- Lọc theo thương hiệu -->
+            <div class="space-y-2 border-t border-slate-100 pt-4">
+                <h3 class="text-xs font-bold uppercase text-slate-500">Thương hiệu</h3>
+                <select id="brandSelect" onchange="renderProducts()" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-brand">
+                    <option value="all">Tất cả thương hiệu</option>
+                    <option value="Apple">Apple</option>
+                    <option value="Samsung">Samsung</option>
+                    <option value="Xiaomi">Xiaomi</option>
+                    <option value="Anker">Anker</option>
+                    <option value="Ugreen">Ugreen</option>
+                    <option value="Spigen">Spigen</option>
+                    <option value="Sony">Sony</option>
+                </select>
+            </div>
+        </aside>
+
+        <!-- DANH SÁCH SẢN PHẨM -->
+        <section class="lg:col-span-9">
+            <div id="productsContainer" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+    </div>
+</main>
+
+<!-- SLIDE-OVER CART DRAWER -->
+<div id="cartOverlay" onclick="toggleCart(false)" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden"></div>
+<aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-cart-shopping text-brand"></i> Giỏ hàng của bạn
+        </h3>
+        <button onclick="toggleCart(false)" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">
+            <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+    </div>
+    <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+    <div class="p-4 border-t border-slate-200 bg-slate-50 space-y-3">
+        <div class="flex justify-between items-center text-sm text-slate-600">
+            <span>Tạm tính:</span>
+            <span id="cartSubtotal" class="font-extrabold text-lg text-accent">0₫</span>
+        </div>
+        <a href="cart.html" class="block text-center w-full py-3 rounded-xl bg-brand hover:bg-brandDark text-white font-bold shadow-lg shadow-brand/25 transition">
+            Đến trang thanh toán
+        </a>
+    </div>
+</aside>
+
+<script>
+    const catalog = [
+        { id: 1, sku: 'IP16PM-256', name: 'iPhone 16 Pro Max 256GB', category: 'Điện thoại', brand: 'Apple', price: 32990000, oldPrice: 34990000, stock: 42, sold: 312, rating: 4.9, specs: 'A18 Pro • 6.9" OLED 120Hz • Titan Sa Mạc', img: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=600&q=80' },
+        { id: 2, sku: 'SS25U-512', name: 'Samsung Galaxy S25 Ultra 512GB', category: 'Điện thoại', brand: 'Samsung', price: 29490000, oldPrice: 33990000, stock: 35, sold: 248, rating: 4.8, specs: 'Snapdragon 8 Elite • S-Pen • Camera 200MP', img: 'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=600&q=80' },
+        { id: 3, sku: 'XM14TP-512', name: 'Xiaomi 14T Pro 512GB', category: 'Điện thoại', brand: 'Xiaomi', price: 15990000, oldPrice: 17990000, stock: 29, sold: 195, rating: 4.7, specs: 'Dimensity 9300+ • Leica 50MP • Sạc 120W', img: 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=600&q=80' },
+        { id: 4, sku: 'MBA-M3-16', name: 'MacBook Air M3 13 inch 16GB/512GB', category: 'Laptop', brand: 'Apple', price: 26990000, oldPrice: 28990000, stock: 18, sold: 164, rating: 4.9, specs: 'Apple M3 • 16GB RAM • Pin 18 giờ', img: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80' },
+        { id: 5, sku: 'SPG-MAG-16', name: 'Ốp lưng Spigen Ultra Hybrid MagSafe iPhone 16 Pro Max', category: 'Ốp lưng', brand: 'Spigen', price: 690000, oldPrice: 890000, stock: 120, sold: 540, rating: 4.8, specs: 'Chống sốc chuẩn quân đội • Nam châm MagSafe', img: 'https://images.unsplash.com/photo-1580910051074-3eb694886505?auto=format&fit=crop&w=600&q=80' },
+        { id: 6, sku: 'SS-CASE-S25', name: 'Ốp lưng Silicone chính hãng Galaxy S25 Ultra', category: 'Ốp lưng', brand: 'Samsung', price: 790000, oldPrice: 990000, stock: 85, sold: 210, rating: 4.7, specs: 'Bề mặt nhám mịn • Lót nỉ chống trầy', img: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=600&q=80' },
+        { id: 7, sku: 'ANK-C2C-100', name: 'Cáp sạc Anker PowerLine III USB-C to C 100W (2m)', category: 'Cáp sạc', brand: 'Anker', price: 420000, oldPrice: 550000, stock: 210, sold: 890, rating: 4.9, specs: 'E-Marker chip • Truyền dữ liệu 480Mbps', img: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80' },
+        { id: 8, sku: 'UGN-C2L-30', name: 'Cáp sạc nhanh Ugreen bọc dù 1.5m', category: 'Cáp sạc', brand: 'Ugreen', price: 240000, oldPrice: 320000, stock: 175, sold: 630, rating: 4.8, specs: 'Vỏ dù chống rối • Đầu hợp kim nhôm', img: 'https://images.unsplash.com/photo-1615526675159-e248c3021d3f?auto=format&fit=crop&w=600&q=80' },
+        { id: 9, sku: 'ANK-GAN-65', name: 'Củ sạc nhanh Anker Nano II 65W GaN 3 cổng', category: 'Củ sạc', brand: 'Anker', price: 1190000, oldPrice: 1490000, stock: 94, sold: 470, rating: 4.9, specs: 'Công nghệ GaN II • 2 USB-C + 1 USB-A', img: 'https://images.unsplash.com/photo-1620714223084-8fcacc6dfd8d?auto=format&fit=crop&w=600&q=80' },
+        { id: 10, sku: 'UGN-GAN-30', name: 'Củ sạc Ugreen Nexode Mini 30W PD', category: 'Củ sạc', brand: 'Ugreen', price: 350000, oldPrice: 450000, stock: 150, sold: 715, rating: 4.8, specs: 'Siêu nhỏ gọn • Sạc nhanh iPhone & iPad', img: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=600&q=80' },
+        { id: 11, sku: 'SONY-XM5', name: 'Tai nghe chống ồn Sony WH-1000XM5', category: 'Tai nghe', brand: 'Sony', price: 6990000, oldPrice: 8490000, stock: 54, sold: 412, rating: 4.9, specs: 'ANC 8 micro • Pin 30 giờ • LDAC Hi-Res', img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80' }
+    ];
+
+    let activeCategory = 'all';
+    let activePriceRange = 'all';
+    let maxPriceSliderVal = 50000000;
+    let viewMode = 'grid';
+    let cart = [];
+
+    const formatVND = (n) => n.toLocaleString('vi-VN') + '₫';
+
+    function setCategory(cat) {
+        activeCategory = cat;
+        document.querySelectorAll('.cat-chip').forEach(btn => {
+            const isActive = btn.dataset.cat === cat;
+            btn.className = isActive
+                ? 'cat-chip px-3.5 py-1.5 rounded-full bg-brand text-white font-semibold transition'
+                : 'cat-chip px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        });
+        const radio = document.querySelector(`input[name="sideCat"][value="${cat}"]`);
+        if (radio) radio.checked = true;
+        renderProducts();
+    }
+
+    function setPriceRange(range, el) {
+        activePriceRange = range;
+        document.querySelectorAll('.price-btn').forEach(btn => {
+            btn.className = btn.dataset.range === range
+                ? (btn.dataset.range === 'over-25m'
+                    ? 'price-btn col-span-2 px-2.5 py-2 rounded-lg border border-brand bg-blue-50 text-brand font-bold transition'
+                    : 'price-btn px-2.5 py-2 rounded-lg border border-brand bg-blue-50 text-brand font-bold transition')
+                : (btn.dataset.range === 'over-25m'
+                    ? 'price-btn col-span-2 px-2.5 py-2 rounded-lg border border-slate-200 text-slate-700 hover:border-brand transition'
+                    : 'price-btn px-2.5 py-2 rounded-lg border border-slate-200 text-slate-700 hover:border-brand transition');
+        });
+        renderProducts();
+    }
+
+    function onSliderChange(val) {
+        maxPriceSliderVal = Number(val);
+        document.getElementById('maxPriceLabel').textContent = formatVND(maxPriceSliderVal);
+        renderProducts();
+    }
+
+    function resetFilters() {
+        activeCategory = 'all';
+        activePriceRange = 'all';
+        maxPriceSliderVal = 50000000;
+        document.getElementById('searchInput').value = '';
+        document.getElementById('brandSelect').value = 'all';
+        document.getElementById('sortSelect').value = 'featured';
+        document.getElementById('maxPriceSlider').value = 50000000;
+        document.getElementById('maxPriceLabel').textContent = formatVND(50000000);
+        setCategory('all');
+        setPriceRange('all');
+    }
+
+    function setViewMode(mode) {
+        viewMode = mode;
+        const gBtn = document.getElementById('gridViewBtn');
+        const lBtn = document.getElementById('listViewBtn');
+        if (mode === 'grid') {
+            gBtn.className = 'w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center transition';
+            lBtn.className = 'w-8 h-8 rounded-lg text-slate-500 hover:text-slate-900 flex items-center justify-center transition';
+        } else {
+            lBtn.className = 'w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center transition';
+            gBtn.className = 'w-8 h-8 rounded-lg text-slate-500 hover:text-slate-900 flex items-center justify-center transition';
+        }
+        renderProducts();
+    }
+
+    function renderProducts() {
+        const q = document.getElementById('searchInput').value.trim().toLowerCase();
+        const brand = document.getElementById('brandSelect').value;
+        const sort = document.getElementById('sortSelect').value;
+
+        let list = catalog.filter(p => {
+            if (activeCategory !== 'all' && p.category !== activeCategory) return false;
+            if (brand !== 'all' && p.brand !== brand) return false;
+            if (p.price > maxPriceSliderVal) return false;
+
+            if (activePriceRange === 'under-1m' && p.price >= 1000000) return false;
+            if (activePriceRange === '1m-10m' && (p.price < 1000000 || p.price > 10000000)) return false;
+            if (activePriceRange === '10m-25m' && (p.price < 10000000 || p.price > 25000000)) return false;
+            if (activePriceRange === 'over-25m' && p.price <= 25000000) return false;
+
+            if (q) {
+                const hay = `${p.name} ${p.brand} ${p.category} ${p.sku} ${p.specs}`.toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            return true;
+        });
+
+        if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+        if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+        if (sort === 'sold-desc') list.sort((a, b) => b.sold - a.sold);
+
+        document.getElementById('resultCount').textContent = list.length;
+        const container = document.getElementById('productsContainer');
+
+        if (list.length === 0) {
+            container.className = 'bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-500';
+            container.innerHTML = `<i class="fa-solid fa-box-open text-4xl text-slate-300 mb-3"></i><p class="font-semibold text-slate-700">Không tìm thấy sản phẩm nào khớp bộ lọc</p><button onclick="resetFilters()" class="mt-3 px-4 py-2 rounded-xl bg-brand text-white text-xs font-bold">Xóa bộ lọc</button>`;
+            return;
+        }
+
+        container.className = viewMode === 'grid'
+            ? 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'
+            : 'space-y-4';
+
+        container.innerHTML = list.map(p => {
+            const discount = Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
+            if (viewMode === 'list') {
+                return `
+            <article class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row gap-4 hover:shadow-md transition">
+              <a href="product-detail.html" class="relative w-full sm:w-44 h-40 rounded-xl overflow-hidden bg-slate-100 shrink-0">
+                <span class="absolute top-2 left-2 bg-accent text-white text-[10px] font-bold px-2 py-0.5 rounded-md">-${discount}%</span>
+                <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover" />
+              </a>
+              <div class="flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                    <span class="px-2 py-0.5 rounded bg-blue-50 text-brand">${p.category}</span>
+                    <span class="text-slate-400">SKU: ${p.sku}</span>
+                    <span class="text-emerald-600 ml-auto">Còn ${p.stock} máy</span>
+                  </div>
+                  <a href="product-detail.html" class="font-bold text-base text-slate-900 hover:text-brand mt-1 block">${p.name}</a>
+                  <p class="text-xs text-slate-500 mt-1">${p.specs}</p>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3 mt-3 pt-3 border-t border-slate-100">
+                  <div>
+                    <span class="text-lg font-extrabold text-accent">${formatVND(p.price)}</span>
+                    <span class="text-xs text-slate-400 line-through ml-1.5">${formatVND(p.oldPrice)}</span>
+                  </div>
+                  <button onclick="addToCart(${p.id})" class="px-4 py-2 rounded-xl bg-brand hover:bg-brandDark text-white text-xs font-bold transition">
+                    <i class="fa-solid fa-cart-plus mr-1"></i> Thêm vào giỏ
+                  </button>
+                </div>
+              </div>
+            </article>`;
+            }
+
+            return `
+          <article class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between hover:shadow-lg hover:border-brand/30 transition group">
+            <div>
+              <a href="product-detail.html" class="relative block rounded-xl overflow-hidden bg-slate-100 h-44 mb-3">
+                <span class="absolute top-2 left-2 z-10 bg-accent text-white text-[11px] font-bold px-2 py-0.5 rounded-md">-${discount}%</span>
+                <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              </a>
+              <div class="flex items-center justify-between text-[11px] font-semibold mb-1">
+                <span class="text-brand uppercase">${p.category} • ${p.brand}</span>
+                <span class="text-slate-400">Kho: ${p.stock}</span>
+              </div>
+              <a href="product-detail.html" class="font-bold text-sm sm:text-base text-slate-900 hover:text-brand line-clamp-2 min-h-[44px] block">${p.name}</a>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-1">${p.specs}</p>
+              <div class="flex items-center gap-2 text-xs text-amber-500 mt-2">
+                <i class="fa-solid fa-star"></i> <span class="font-bold text-slate-700">${p.rating}</span>
+                <span class="text-slate-400">• Đã bán ${p.sold}</span>
+              </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-accent font-extrabold text-base">${formatVND(p.price)}</div>
+                <div class="text-slate-400 text-xs line-through">${formatVND(p.oldPrice)}</div>
+              </div>
+              <button onclick="addToCart(${p.id})" class="w-9 h-9 rounded-xl bg-blue-50 hover:bg-brand text-brand hover:text-white flex items-center justify-center transition" title="Thêm vào giỏ">
+                <i class="fa-solid fa-cart-plus"></i>
+              </button>
+            </div>
+          </article>`;
+        }).join('');
+    }
+
+    // Giỏ hàng
+    function toggleCart(open) {
+        const overlay = document.getElementById('cartOverlay');
+        const drawer = document.getElementById('cartDrawer');
+        if (open) {
+            overlay.classList.remove('hidden');
+            setTimeout(() => drawer.classList.remove('translate-x-full'), 10);
+        } else {
+            drawer.classList.add('translate-x-full');
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        }
+    }
+    function addToCart(id) {
+        const p = catalog.find(item => item.id === id);
+        const ex = cart.find(i => i.id === id);
+        if (ex) ex.qty += 1;
+        else cart.push({ ...p, qty: 1 });
+        updateCartUI();
+        toggleCart(true);
+    }
+    function updateQty(id, delta) {
+        const ex = cart.find(i => i.id === id);
+        if (!ex) return;
+        ex.qty += delta;
+        if (ex.qty <= 0) cart = cart.filter(i => i.id !== id);
+        updateCartUI();
+    }
+    function updateCartUI() {
+        document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + i.qty, 0);
+        document.getElementById('cartSubtotal').textContent = formatVND(cart.reduce((s, i) => s + i.price * i.qty, 0));
+        const box = document.getElementById('cartItems');
+        if (cart.length === 0) {
+            box.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-slate-400 text-sm"><i class="fa-solid fa-basket-shopping text-4xl mb-3 opacity-40"></i>Giỏ hàng đang trống</div>`;
+            return;
+        }
+        box.innerHTML = cart.map(i => `
+        <div class="flex gap-3 p-2.5 bg-slate-50 rounded-xl border border-slate-100">
+          <img src="${i.img}" class="w-16 h-16 rounded-lg object-cover shrink-0" />
+          <div class="flex-1 min-w-0">
+            <h4 class="font-semibold text-sm text-slate-900 truncate">${i.name}</h4>
+            <div class="text-brand font-bold text-sm mt-0.5">${formatVND(i.price)}</div>
+            <div class="flex items-center gap-2 mt-2">
+              <button onclick="updateQty(${i.id}, -1)" class="w-6 h-6 rounded bg-white border border-slate-200 text-xs font-bold">-</button>
+              <span class="text-xs font-semibold w-5 text-center">${i.qty}</span>
+              <button onclick="updateQty(${i.id}, 1)" class="w-6 h-6 rounded bg-white border border-slate-200 text-xs font-bold">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderProducts();
+    updateCartUI();
+</script>
+</body>
+</html>

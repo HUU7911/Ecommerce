@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hồ sơ cá nhân - ONETECH PHONE</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: '#0066FF',
+                        brandDark: '#0052CC',
+                        accent: '#FF5500',
+                        surface: '#F4F6F8',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F4F6F8; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+<!-- TOP BAR -->
+<div class="bg-slate-900 text-slate-300 text-xs py-1.5 hidden md:block">
+    <div class="max-w-7xl mx-auto px-4 flex justify-between items-center">
+        <div class="flex items-center gap-4">
+            <span><i class="fa-solid fa-truck-fast text-brand mr-1"></i> Freeship toàn quốc đơn từ 500K</span>
+            <span><i class="fa-solid fa-shield-halved text-brand mr-1"></i> Cam kết chính hãng 100%</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <a href="index.html" class="hover:text-white transition">Trang chủ</a>
+            <a href="cart.html" class="hover:text-white transition">Giỏ hàng</a>
+            <span class="text-white font-semibold"><i class="fa-solid fa-phone mr-1 text-accent"></i> Hotline: 1800.6868</span>
+        </div>
+    </div>
+</div>
+
+<!-- HEADER CỐ ĐỊNH -->
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+        <a href="index.html" class="flex items-center gap-2.5 shrink-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-blue-800 text-white flex items-center justify-center shadow-md shadow-brand/20">
+                <i class="fa-solid fa-microchip text-xl"></i>
+            </div>
+            <div class="leading-tight">
+                <span class="font-extrabold text-xl tracking-tight text-slate-900">ONE<span class="text-brand">TECH</span></span>
+                <span class="block text-[10px] font-bold tracking-[0.2em] text-slate-500">PHONE & GEAR</span>
+            </div>
+        </a>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <a href="index.html" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition">
+                <i class="fa-solid fa-store"></i> Cửa hàng
+            </a>
+            <a href="cart.html" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-sm font-semibold transition">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span class="hidden sm:inline">Giỏ hàng</span>
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- SIDEBAR PROFILE -->
+        <aside class="lg:col-span-4 xl:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-5 bg-gradient-to-r from-slate-900 to-blue-950 text-white flex items-center gap-3.5">
+                <div id="sidebarAvatar" class="w-14 h-14 rounded-2xl bg-brand text-white font-extrabold text-xl flex items-center justify-center shadow-lg shrink-0">
+                    MQ
+                </div>
+                <div class="min-w-0">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-crown mr-1"></i>Thành viên VIP
+            </span>
+                    <h2 id="sidebarName" class="font-bold text-base truncate">Nguyễn Minh Quân</h2>
+                    <p id="sidebarEmail" class="text-xs text-slate-300 truncate">quan.nguyen@gmail.com</p>
+                </div>
+            </div>
+
+            <nav class="p-3 space-y-1">
+                <button onclick="switchProfileTab('overview')" data-tab="overview" class="profile-nav w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-blue-50 text-brand transition text-left">
+                    <i class="fa-regular fa-id-card w-5 text-center"></i>
+                    <span>Thông tin tổng quan</span>
+                </button>
+                <button onclick="switchProfileTab('addresses')" data-tab="addresses" class="profile-nav w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition text-left">
+                    <span class="flex items-center gap-3"><i class="fa-solid fa-location-dot w-5 text-center text-slate-400"></i> Địa chỉ nhận hàng</span>
+                    <span id="addressCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">2</span>
+                </button>
+                <button onclick="switchProfileTab('payments')" data-tab="payments" class="profile-nav w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition text-left">
+                    <span class="flex items-center gap-3"><i class="fa-regular fa-credit-card w-5 text-center text-slate-400"></i> Phương thức thanh toán</span>
+                    <span id="paymentCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">2</span>
+                </button>
+            </nav>
+        </aside>
+
+        <!-- NỘI DUNG CHÍNH -->
+        <section class="lg:col-span-8 xl:col-span-9 space-y-6">
+
+            <!-- 1. THÔNG TIN TỔNG QUAN -->
+            <div id="tab-overview" class="profile-section bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Thông tin tổng quan</h1>
+                        <p class="text-sm text-slate-500 mt-0.5">Quản lý họ tên, số điện thoại và email liên hệ của bạn.</p>
+                    </div>
+                    <span id="saveToast" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
+              <i class="fa-solid fa-circle-check"></i> Đã lưu thay đổi
+            </span>
+                </div>
+
+                <form onsubmit="saveOverview(event)" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Họ và tên *</label>
+                            <div class="relative">
+                                <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input id="fullNameInput" type="text" required value="Nguyễn Minh Quân" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none text-sm font-medium transition" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Số điện thoại *</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-phone absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                <input id="phoneInput" type="tel" required value="0987 654 321" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none text-sm font-medium transition" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Email *</label>
+                            <div class="relative">
+                                <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input id="emailInput" type="email" required value="quan.nguyen@gmail.com" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none text-sm font-medium transition" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Ngày sinh</label>
+                            <input id="dobInput" type="date" value="1998-05-14" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none text-sm font-medium transition" />
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Giới tính</label>
+                            <select id="genderInput" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none text-sm font-medium transition">
+                                <option value="Nam" selected>Nam</option>
+                                <option value="Nữ">Nữ</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex justify-end">
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-brand hover:bg-brandDark text-white text-sm font-bold shadow-md shadow-brand/20 transition flex items-center gap-2">
+                            <i class="fa-regular fa-floppy-disk"></i> Lưu thông tin
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 2. THÔNG TIN CÁC ĐỊA CHỈ RIÊNG -->
+            <div id="tab-addresses" class="profile-section hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Địa chỉ nhận hàng</h1>
+                        <p class="text-sm text-slate-500 mt-0.5">Danh sách địa chỉ giao hàng đã lưu tại ONETECH PHONE.</p>
+                    </div>
+                    <button onclick="openAddressModal()" class="px-4 py-2.5 rounded-xl bg-brand hover:bg-brandDark text-white text-sm font-bold transition flex items-center gap-2 self-start sm:self-auto">
+                        <i class="fa-solid fa-plus"></i> Thêm địa chỉ mới
+                    </button>
+                </div>
+
+                <div id="addressesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- 3. THÔNG TIN CÁC PHƯƠNG THỨC THANH TOÁN RIÊNG -->
+            <div id="tab-payments" class="profile-section hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Phương thức thanh toán</h1>
+                        <p class="text-sm text-slate-500 mt-0.5">Quản lý thẻ ngân hàng và ví điện tử liên kết để thanh toán nhanh.</p>
+                    </div>
+                    <button onclick="openPaymentModal()" class="px-4 py-2.5 rounded-xl bg-accent hover:bg-orange-600 text-white text-sm font-bold transition flex items-center gap-2 self-start sm:self-auto">
+                        <i class="fa-solid fa-plus"></i> Liên kết phương thức
+                    </button>
+                </div>
+
+                <div id="paymentsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+        </section>
+    </div>
+</main>
+
+<!-- MODAL THÊM ĐỊA CHỈ -->
+<div id="addressModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Thêm địa chỉ nhận hàng</h3>
+            <button onclick="closeAddressModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <div class="space-y-3">
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nhãn địa chỉ</label>
+                <input id="addrLabel" type="text" placeholder="VD: Nhà riêng, Văn phòng" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Người nhận</label>
+                    <input id="addrReceiver" type="text" placeholder="Nguyễn Minh Quân" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand" />
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Số điện thoại</label>
+                    <input id="addrPhone" type="tel" placeholder="0987 654 321" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand" />
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Địa chỉ chi tiết</label>
+                <textarea id="addrDetail" rows="2" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand resize-none"></textarea>
+            </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+            <button onclick="saveAddress()" class="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brandDark text-white text-sm font-bold transition">Lưu địa chỉ</button>
+            <button onclick="closeAddressModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">Hủy</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL THÊM PHƯƠNG THỨC THANH TOÁN -->
+<div id="paymentModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Liên kết phương thức thanh toán</h3>
+            <button onclick="closePaymentModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <div class="space-y-3">
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Loại phương thức</label>
+                <select id="payType" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand">
+                    <option value="Visa / Mastercard">Thẻ Visa / Mastercard</option>
+                    <option value="Ví MoMo">Ví điện tử MoMo</option>
+                    <option value="VNPay QR">VNPay QR / Ngân hàng</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tên hiển thị / Số thẻ đuôi</label>
+                <input id="payDetail" type="text" placeholder="VD: Vietcombank •••• 8824 hoặc 0987***321" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand" />
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Hạn sử dụng / Ghi chú</label>
+                <input id="payExpiry" type="text" placeholder="VD: 09/2029 hoặc Liên kết trực tiếp" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand" />
+            </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+            <button onclick="savePayment()" class="flex-1 py-2.5 rounded-xl bg-accent hover:bg-orange-600 text-white text-sm font-bold transition">Thêm phương thức</button>
+            <button onclick="closePaymentModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">Hủy</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let addresses = [
+        { id: 1, label: 'Nhà riêng', receiver: 'Nguyễn Minh Quân', phone: '0987 654 321', detail: 'Số 24, Ngõ 82 Dịch Vọng Hậu, Cầu Giấy, Hà Nội', isDefault: true },
+        { id: 2, label: 'Văn phòng', receiver: 'Nguyễn Minh Quân', phone: '0987 654 321', detail: 'Tòa nhà Technopark, Gia Lâm, Hà Nội', isDefault: false }
+    ];
+
+    let payments = [
+        { id: 1, type: 'Visa / Mastercard', detail: 'Techcombank Visa •••• 4912', expiry: 'Hết hạn 11/2028', icon: 'fa-brands fa-cc-visa', color: 'text-blue-700 bg-blue-50', isDefault: true },
+        { id: 2, type: 'Ví MoMo', detail: 'MoMo •••• 321', expiry: 'Liên kết thanh toán 1 chạm', icon: 'fa-solid fa-wallet', color: 'text-pink-600 bg-pink-50', isDefault: false }
+    ];
+
+    function switchProfileTab(tab) {
+        document.querySelectorAll('.profile-section').forEach(s => s.classList.add('hidden'));
+        document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+        document.querySelectorAll('.profile-nav').forEach(btn => {
+            const active = btn.dataset.tab === tab;
+            btn.className = active
+                ? 'profile-nav w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold bg-blue-50 text-brand transition text-left'
+                : 'profile-nav w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition text-left';
+        });
+    }
+
+    function saveOverview(e) {
+        e.preventDefault();
+        const name = document.getElementById('fullNameInput').value.trim();
+        const email = document.getElementById('emailInput').value.trim();
+        document.getElementById('sidebarName').textContent = name;
+        document.getElementById('sidebarEmail').textContent = email;
+
+        const words = name.split(' ').filter(Boolean);
+        const initials = words.length >= 2 ? (words[0][0] + words[words.length - 1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
+        document.getElementById('sidebarAvatar').textContent = initials;
+
+        const toast = document.getElementById('saveToast');
+        toast.classList.remove('hidden');
+        toast.classList.add('inline-flex');
+        setTimeout(() => {
+            toast.classList.add('hidden');
+            toast.classList.remove('inline-flex');
+        }, 2500);
+    }
+
+    function renderAddresses() {
+        document.getElementById('addressCountBadge').textContent = addresses.length;
+        const box = document.getElementById('addressesList');
+        if (addresses.length === 0) {
+            box.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 text-sm border border-dashed border-slate-200 rounded-2xl">Chưa có địa chỉ nhận hàng nào.</div>`;
+            return;
+        }
+        box.innerHTML = addresses.map(a => `
+        <div class="p-4 rounded-2xl border ${a.isDefault ? 'border-brand bg-blue-50/30' : 'border-slate-200 bg-white'} flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-location-dot text-brand"></i> ${a.label}
+              </span>
+              ${a.isDefault ? '<span class="px-2 py-0.5 rounded-full bg-brand text-white text-[10px] font-bold">Mặc định</span>' : ''}
+            </div>
+            <p class="text-sm font-semibold text-slate-800">${a.receiver} <span class="text-slate-400 font-normal">• ${a.phone}</span></p>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${a.detail}</p>
+          </div>
+          <div class="flex items-center gap-3 pt-2 border-t border-slate-100 text-xs font-semibold">
+            ${!a.isDefault ? `<button onclick="setDefaultAddress(${a.id})" class="text-brand hover:underline">Đặt làm mặc định</button>` : '<span class="text-slate-400">Địa chỉ chính</span>'}
+            <button onclick="deleteAddress(${a.id})" class="ml-auto text-red-500 hover:text-red-700"><i class="fa-regular fa-trash-can"></i> Xóa</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openAddressModal() {
+        document.getElementById('addressModal').classList.remove('hidden');
+        document.getElementById('addressModal').classList.add('flex');
+    }
+    function closeAddressModal() {
+        document.getElementById('addressModal').classList.add('hidden');
+        document.getElementById('addressModal').classList.remove('flex');
+    }
+    function saveAddress() {
+        const label = document.getElementById('addrLabel').value.trim() || 'Địa chỉ mới';
+        const receiver = document.getElementById('addrReceiver').value.trim() || document.getElementById('fullNameInput').value.trim();
+        const phone = document.getElementById('addrPhone').value.trim() || document.getElementById('phoneInput').value.trim();
+        const detail = document.getElementById('addrDetail').value.trim();
+        if (!detail) { alert('Vui lòng nhập địa chỉ chi tiết!'); return; }
+        addresses.push({ id: Date.now(), label, receiver, phone, detail, isDefault: addresses.length === 0 });
+        document.getElementById('addrLabel').value = '';
+        document.getElementById('addrDetail').value = '';
+        closeAddressModal();
+        renderAddresses();
+    }
+    function setDefaultAddress(id) {
+        addresses.forEach(a => a.isDefault = a.id === id);
+        renderAddresses();
+    }
+    function deleteAddress(id) {
+        addresses = addresses.filter(a => a.id !== id);
+        if (addresses.length > 0 && !addresses.some(a => a.isDefault)) addresses[0].isDefault = true;
+        renderAddresses();
+    }
+
+    function renderPayments() {
+        document.getElementById('paymentCountBadge').textContent = payments.length;
+        const box = document.getElementById('paymentsList');
+        if (payments.length === 0) {
+            box.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 text-sm border border-dashed border-slate-200 rounded-2xl">Chưa liên kết phương thức thanh toán nào.</div>`;
+            return;
+        }
+        box.innerHTML = payments.map(p => `
+        <div class="p-4 rounded-2xl border ${p.isDefault ? 'border-brand bg-blue-50/30' : 'border-slate-200 bg-white'} flex flex-col justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-11 h-11 rounded-xl ${p.color} flex items-center justify-center text-xl shrink-0">
+              <i class="${p.icon}"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sm text-slate-900">${p.type}</span>
+                ${p.isDefault ? '<span class="px-2 py-0.5 rounded-full bg-brand text-white text-[10px] font-bold">Mặc định</span>' : ''}
+              </div>
+              <p class="text-sm font-semibold text-slate-700 mt-0.5">${p.detail}</p>
+              <p class="text-xs text-slate-400 mt-0.5">${p.expiry}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 pt-2 border-t border-slate-100 text-xs font-semibold">
+            ${!p.isDefault ? `<button onclick="setDefaultPayment(${p.id})" class="text-brand hover:underline">Đặt làm mặc định</button>` : '<span class="text-slate-400">Phương thức chính</span>'}
+            <button onclick="deletePayment(${p.id})" class="ml-auto text-red-500 hover:text-red-700"><i class="fa-solid fa-link-slash"></i> Gỡ liên kết</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openPaymentModal() {
+        document.getElementById('paymentModal').classList.remove('hidden');
+        document.getElementById('paymentModal').classList.add('flex');
+    }
+    function closePaymentModal() {
+        document.getElementById('paymentModal').classList.add('hidden');
+        document.getElementById('paymentModal').classList.remove('flex');
+    }
+    function savePayment() {
+        const type = document.getElementById('payType').value;
+        const detail = document.getElementById('payDetail').value.trim();
+        const expiry = document.getElementById('payExpiry').value.trim() || 'Đã xác thực';
+        if (!detail) { alert('Vui lòng nhập thông tin thẻ hoặc ví!'); return; }
+        const iconMap = {
+            'Visa / Mastercard': { icon: 'fa-brands fa-cc-visa', color: 'text-blue-700 bg-blue-50' },
+            'Ví MoMo': { icon: 'fa-solid fa-wallet', color: 'text-pink-600 bg-pink-50' },
+            'VNPay QR': { icon: 'fa-solid fa-qrcode', color: 'text-emerald-600 bg-emerald-50' }
+        };
+        const meta = iconMap[type] || iconMap['Visa / Mastercard'];
+        payments.push({ id: Date.now(), type, detail, expiry, ...meta, isDefault: payments.length === 0 });
+        document.getElementById('payDetail').value = '';
+        document.getElementById('payExpiry').value = '';
+        closePaymentModal();
+        renderPayments();
+    }
+    function setDefaultPayment(id) {
+        payments.forEach(p => p.isDefault = p.id === id);
+        renderPayments();
+    }
+    function deletePayment(id) {
+        payments = payments.filter(p => p.id !== id);
+        if (payments.length > 0 && !payments.some(p => p.isDefault)) payments[0].isDefault = true;
+        renderPayments();
+    }
+
+    renderAddresses();
+    renderPayments();
+</script>
+</body>
+</html>
