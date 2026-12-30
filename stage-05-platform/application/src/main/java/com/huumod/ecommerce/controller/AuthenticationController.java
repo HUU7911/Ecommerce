@@ -8,6 +8,12 @@ import com.huumod.ecommerce.dto.request.JwtRequest;
 import com.huumod.ecommerce.dto.response.AuthenticationResponse;
 import com.huumod.ecommerce.dto.response.IntrospectResponse;
 import com.huumod.ecommerce.service.AuthenticationService;
+import com.huumod.identity.dto.request.ForgotPasswordRequest;
+import com.huumod.identity.dto.request.ResetPasswordRequest;
+import com.huumod.identity.dto.request.VerifyOtpRequest;
+import com.huumod.identity.dto.response.ResetPasswordResponse;
+import com.huumod.identity.service.PasswordService;
+import jakarta.validation.Valid;
 import lombok.experimental.NonFinal;
 import org.springframework.beans.factory.annotation.Value;
 import com.nimbusds.jose.JOSEException;
@@ -27,6 +33,7 @@ public class AuthenticationController {
 
     AuthenticationService authenticationService;
     CookieConfig cookieConfig;
+    PasswordService passwordService;
 
     @NonFinal
     @Value("${jwt.refreshable-duration}")
@@ -99,6 +106,32 @@ public class AuthenticationController {
                 .results(AuthenticationResponse.builder()
                         .authenticated(true)
                         .build())
+                .build();
+    }
+
+    @PostMapping("/forgot-password")
+    public ApiResponse<Void> forgotPassword(@RequestBody @Valid ForgotPasswordRequest request) {
+        passwordService.forgotPassword(request);
+        return ApiResponse.<Void>builder()
+                .message("If the email exists, an OTP has been sent")
+                .build();
+    }
+
+    @PostMapping("/verify-otp")
+    public ApiResponse<ResetPasswordResponse> verifyOtp(@RequestBody @Valid VerifyOtpRequest request) {
+        String resetToken = passwordService.verifyOtp(request);
+        return ApiResponse.<ResetPasswordResponse>builder()
+                .results(ResetPasswordResponse.builder()
+                        .resetToken(resetToken)
+                        .build())
+                .build();
+    }
+
+    @PostMapping("/reset-password")
+    public ApiResponse<Void> resetPassword(@RequestBody @Valid ResetPasswordRequest request) {
+        passwordService.resetPassword(request);
+        return ApiResponse.<Void>builder()
+                .message("Password reset successfully")
                 .build();
     }
 }
